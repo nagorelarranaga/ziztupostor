@@ -25,7 +25,7 @@ const Online = lazy(() => import('./screens/online/Online.jsx'))
 
 const DEFAULT_GRADIENT = ['#c8a684', '#8a6f55']
 
-// Enlace/QR de una sala: ?sala=CODIGO
+// Enlace de una sala: ?sala=CODIGO
 function readRoomParam() {
   const code = new URLSearchParams(location.search).get('sala')
   if (!code) return null

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { lastName, loadSession } from '../../online/session.js'
 import { createRoom, ERRORS, joinRoom } from '../../online/useRoom.js'
 
-// Crear sala o unirse con el código (o desde el enlace/QR: ?sala=CODIGO)
+// Crear sala o unirse con el código (o desde el enlace: ?sala=CODIGO)
 export default function Join({ initialCode = '', notice, onJoined, onExit }) {
   const [name, setName] = useState(lastName)
   const [code, setCode] = useState(initialCode || '')

@@ -1339,7 +1339,7 @@ body {
 
 /* ---------- multijugador (salas) ---------- */
 .room-code {
-  font-size: 56px;
+  font-size: 72px;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-align: center;
@@ -1348,14 +1348,6 @@ body {
 }
 .room-code.small {
   font-size: 34px;
-}
-.room-qr {
-  display: block;
-  width: 180px;
-  height: 180px;
-  margin: 0 auto 8px;
-  border-radius: 16px;
-  box-shadow: var(--shadow);
 }
 .code-field {
   text-transform: uppercase;

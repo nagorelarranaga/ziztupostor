@@ -1,5 +1,4 @@
-import QRCode from 'qrcode'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Avatar from '../../components/Avatar.jsx'
 import LockCard from '../../components/LockCard.jsx'
 import PackGrid from '../../components/PackGrid.jsx'
@@ -22,7 +21,6 @@ export default function Lobby({
   onKick,
   onLeave,
 }) {
-  const [qr, setQr] = useState(null)
   const [copied, setCopied] = useState(false)
   const isHost = state.me.isHost
   const url = joinUrl(state.code)
@@ -33,16 +31,6 @@ export default function Lobby({
   const imp = Math.min(cfg.impostors, maxImpostors)
   const ready = here.length >= 3
   const pack = packs.find((p) => p.id === cfg.packId) ?? packs[0]
-
-  useEffect(() => {
-    QRCode.toDataURL(url, {
-      margin: 1,
-      width: 360,
-      color: { dark: '#1c1c1e', light: '#fdfcfa' },
-    })
-      .then(setQr)
-      .catch(() => setQr(null))
-  }, [url])
 
   async function share() {
     try {
@@ -61,13 +49,7 @@ export default function Lobby({
     <div className="screen">
       <div className="label-top">sala</div>
       <div className="room-code">{state.code}</div>
-      {qr && (
-        <img
-          className="room-qr"
-          src={qr}
-          alt={`QR para entrar en la sala ${state.code}`}
-        />
-      )}
+      <p className="peek-sub center-t">Las demás entran con este código</p>
       <div className="center-t">
         <button className="linkish" onClick={share}>
           {copied ? 'Enlace copiado ✓' : 'Compartir enlace'}
@@ -108,7 +90,7 @@ export default function Lobby({
         })}
         {state.players.length < 3 && (
           <p className="empty">
-            Mínimo 3 ziztuz. Que escaneen el QR o metan el código.
+            Mínimo 3 ziztuz. Que metan el código de arriba.
           </p>
         )}
       </div>

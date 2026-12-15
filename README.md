@@ -5,7 +5,7 @@ El juego del impostor hecho a medida para mi cuadrilla 💛 Una persona recibe
 debate, votación secreta y drama. Mucho drama. 🎭
 
 Se juega pasando un solo móvil 📱 o cada una desde el suyo, en una sala con
-código o QR. Nada de apps ni registros.
+código. Nada de apps ni registros.
 
 ## 🚀 Jugar en local
 
@@ -32,8 +32,9 @@ con `npm run dev -- --host`).
 En la pantalla inicial, **"Jugar cada una con su móvil"**:
 
 1. Una crea la sala (elige bloque y ajustes, como siempre) y sale un código de
-   4 letras y un QR.
-2. Las demás escanean el QR o meten el código y su nombre.
+   4 letras.
+2. Las demás meten el código y su nombre (o abren el enlace de "Compartir
+   enlace").
 3. Cada móvil recibe **solo su papel**: lo reparte el servidor y la
    ziztupostor nunca recibe la palabra. Las pistas, en voz alta.
 4. Se vota desde cada móvil; cuando votan todas sale el resultado en todos.
