@@ -3,19 +3,33 @@ import { useEffect, useRef, useState } from 'react'
 const R = 52
 const C = 2 * Math.PI * R
 
-export default function Discuss({ round, onVote }) {
-  const order = round.players.map((_, k) => (round.start + k) % round.players.length)
+// sync (modo multijugador): { startedAt, isHost, onRestart }. El tiempo se
+// calcula a partir de la hora de inicio del servidor, igual en todos los móviles.
+export default function Discuss({ round, onVote, sync = null }) {
+  const order = round.players.map(
+    (_, k) => (round.start + k) % round.players.length,
+  )
   const total = round.cfg.timer
-  const [left, setLeft] = useState(total)
+  const [localLeft, setLeft] = useState(total)
   const [run, setRun] = useState(total > 0)
+  const [now, setNow] = useState(() => Date.now())
+  const left = sync
+    ? Math.max(0, total - Math.floor((now - (sync.startedAt ?? now)) / 1000))
+    : localLeft
   const done = total > 0 && left <= 0
   const buzzed = useRef(false)
 
   useEffect(() => {
-    if (!run || done) return
+    if (sync || !run || done) return
     const id = setTimeout(() => setLeft((l) => l - 1), 1000)
     return () => clearTimeout(id)
-  }, [run, left, total, done])
+  }, [sync, run, localLeft, total, done])
+
+  useEffect(() => {
+    if (!sync || !total) return
+    const id = setInterval(() => setNow(Date.now()), 250)
+    return () => clearInterval(id)
+  }, [sync, total])
 
   useEffect(() => {
     if (done && !buzzed.current) {
@@ -33,8 +47,8 @@ export default function Discuss({ round, onVote }) {
     <div className="screen center">
       <div className="label-top">ronda de pistas</div>
       <p className="rules">
-        Por turnos, cada una dice <b>una palabra o pista</b> relacionada con la palabra secreta.
-        La ziztupostor finge que la conoce.
+        Por turnos, cada una dice <b>una palabra o pista</b> relacionada con la
+        palabra secreta. La ziztupostor finge que la conoce.
       </p>
 
       <div className="turn-card card">
@@ -67,7 +81,15 @@ export default function Discuss({ round, onVote }) {
         </div>
       )}
 
-      {total > 0 && (
+      {total > 0 && sync && sync.isHost && (
+        <div className="timer-btns">
+          <button className="btn btn-ghost" onClick={sync.onRestart}>
+            Reiniciar
+          </button>
+        </div>
+      )}
+
+      {total > 0 && !sync && (
         <div className="timer-btns">
           {done ? (
             <button
@@ -87,9 +109,15 @@ export default function Discuss({ round, onVote }) {
         </div>
       )}
 
-      <button className="btn btn-accent btn-block cta" onClick={onVote}>
-        {done ? '¡Tiempo! A votar' : 'Votar a ziztupostor'}
-      </button>
+      {sync && !sync.isHost ? (
+        <p className="peek-sub cta">
+          Cuando acabéis, la anfitriona abre la votación en los móviles.
+        </p>
+      ) : (
+        <button className="btn btn-accent btn-block cta" onClick={onVote}>
+          {done ? '¡Tiempo! A votar' : 'Votar a ziztupostor'}
+        </button>
+      )}
     </div>
   )
 }

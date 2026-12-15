@@ -4,7 +4,8 @@ El juego del impostor hecho a medida para mi cuadrilla 💛 Una persona recibe
 "ZIZTUPOSTOR" mientras las demás ven una palabra secreta. Ronda de pistas,
 debate, votación secreta y drama. Mucho drama. 🎭
 
-Se juega pasando un solo móvil 📱 - nada de apps ni registros.
+Se juega pasando un solo móvil 📱 o cada una desde el suyo, en una sala con
+código o QR. Nada de apps ni registros.
 
 ## 🚀 Jugar en local
 
@@ -25,6 +26,54 @@ con `npm run dev -- --host`).
 4. **Debate** 🗣️: ronda de pistas por turnos, con temporizador opcional.
 5. **Votación** 🗳️: cada una vota en secreto quién cree que es la ziztupostor.
 6. **Resultado** ⚡: se revela la palabra, la(s) ziztupostor(s) y el marcador.
+
+## 📱 Multijugador: cada una con su móvil
+
+En la pantalla inicial, **"Jugar cada una con su móvil"**:
+
+1. Una crea la sala (elige bloque y ajustes, como siempre) y sale un código de
+   4 letras y un QR.
+2. Las demás escanean el QR o meten el código y su nombre.
+3. Cada móvil recibe **solo su papel**: lo reparte el servidor y la
+   ziztupostor nunca recibe la palabra. Las pistas, en voz alta.
+4. Se vota desde cada móvil; cuando votan todas sale el resultado en todos.
+
+Si un móvil se bloquea o se recarga la página, vuelve solo a la sala con su
+papel. Si alguien se queda sin batería, la anfitriona puede cerrar la votación
+sin su voto o empezar el debate sin esperarla. Si se va la anfitriona, otra
+puede "coger el mando". Para las palabras privadas, solo la anfitriona necesita
+el código: las demás no ven los bloques, solo su palabra.
+
+### Cómo está montado
+
+- **Supabase** (plan gratis) guarda las salas y avisa a los móviles en tiempo
+  real. Toda la lógica está en `supabase/multijugador.sql`: tablas que nadie
+  puede leer desde la web y funciones `zz_*` que eligen la palabra, reparten
+  papeles y cuentan votos. Cada móvil solo puede pedir *su* vista de la sala.
+- Para montarlo en un proyecto nuevo: pega `supabase/multijugador.sql` en el
+  **SQL Editor** de Supabase y dale a Run (se puede repetir sin problema).
+- Variables (públicas, no son secretos):
+  - `VITE_SUPABASE_URL` → la Project URL
+  - `VITE_SUPABASE_KEY` → la clave anon / publishable
+
+  En local van en `.env.local` (copia `.env.example`); en Vercel, en
+  **Settings → Environment Variables** (Production y Preview). Sin ellas el
+  botón de multijugador no aparece y todo sigue como antes.
+- Si cambias de proyecto de Supabase, cambia también su dominio en el
+  `connect-src` de `vercel.json`.
+- Ojo: un proyecto gratis de Supabase se pausa tras una semana sin uso; se
+  reactiva desde su panel.
+
+### Probar en local
+
+```bash
+npm install
+npm run dev
+```
+
+Abre varias pestañas en `http://localhost:5173`: cada pestaña es una jugadora
+distinta. Para probar con móviles de verdad: `npm run dev -- --host` y abre la
+IP que sale.
 
 ## 🏆 Puntuación
 
@@ -111,8 +160,9 @@ Si una jugadora no tiene `ZIZTU_IMG_`, se muestra su inicial; sin
 
 ## 🛠️ Tech
 
-React 19 + Vite. Función serverless en `api/`. Todo el estado en el dispositivo
-(`localStorage`). PWA: se puede "Añadir a pantalla de inicio" y mantiene la
+React 19 + Vite. Función serverless en `api/`. En el modo de un móvil todo el
+estado está en el dispositivo (`localStorage`); el multijugador usa Supabase.
+PWA: se puede "Añadir a pantalla de inicio" y mantiene la
 pantalla encendida durante la partida. ⚡
 
 ## 📦 Publicar (estático, sin código)

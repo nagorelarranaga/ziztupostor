@@ -1336,3 +1336,78 @@ body {
   justify-content: flex-end;
   color: #fff;
 }
+
+/* ---------- multijugador (salas) ---------- */
+.room-code {
+  font-size: 56px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-align: center;
+  line-height: 1;
+  margin: 4px 0 14px;
+}
+.room-code.small {
+  font-size: 34px;
+}
+.room-qr {
+  display: block;
+  width: 180px;
+  height: 180px;
+  margin: 0 auto 8px;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.code-field {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 10px;
+}
+.player-row.off {
+  opacity: 0.45;
+}
+.host-tag {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-b);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.host-tag.me {
+  color: var(--ink-2);
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c9c4bd;
+  margin-left: auto;
+  margin-right: 8px;
+  flex: none;
+}
+.dot.on {
+  background: #4caf6a;
+}
+.chip.off {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+.net-banner {
+  display: block;
+  width: 100%;
+  border: 0;
+  font: inherit;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--terra);
+  color: #fff;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}

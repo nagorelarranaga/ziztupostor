@@ -1,17 +1,31 @@
-export default function Results({ round, scores, onRematch, onSetup }) {
+// onRematch = null → este móvil no manda (multijugador): espera a la anfitriona
+export default function Results({
+  round,
+  scores,
+  onRematch,
+  onSetup,
+  setupLabel = 'Volver al inicio',
+}) {
   const { result } = round
   const impostorNames = round.impostors.map((i) => round.players[i])
   const maxVotes = Math.max(1, ...Object.values(result.tally))
-  const accusedName = result.accused != null ? round.players[result.accused] : null
+  const accusedName =
+    result.accused != null ? round.players[result.accused] : null
   const standings = Object.entries(scores).sort((a, b) => b[1] - a[1])
 
   return (
     <div className="screen">
       <div className={`outcome ${result.caught ? 'win' : 'lose'}`}>
         <div className="outcome-kicker">
-          {result.caught ? 'cazada' : result.tie ? 'empate en la votación' : 'se escapó'}
+          {result.caught
+            ? 'cazada'
+            : result.tie
+              ? 'empate en la votación'
+              : 'se escapó'}
         </div>
-        {!result.caught && <img className="bolt bolt-outcome" src="rayo.png" alt="" />}
+        {!result.caught && (
+          <img className="bolt bolt-outcome" src="rayo.png" alt="" />
+        )}
         <h2 className="outcome-title">
           {result.caught ? 'Ziztubizian gana' : 'Gana ziztupostor'}
         </h2>
@@ -29,7 +43,9 @@ export default function Results({ round, scores, onRematch, onSetup }) {
 
       <div className="card">
         <div className="row-sub">
-          {round.impostors.length === 1 ? 'la ziztupostorra era' : 'las ziztupostors eran'}
+          {round.impostors.length === 1
+            ? 'la ziztupostorra era'
+            : 'las ziztupostors eran'}
         </div>
         <div className="imps">
           {impostorNames.map((n) => (
@@ -73,12 +89,20 @@ export default function Results({ round, scores, onRematch, onSetup }) {
       )}
 
       <div className="cta">
-        <button className="btn btn-accent btn-block" onClick={onRematch}>
-          Otra ronda
-        </button>
-        <button className="btn btn-ghost btn-block" onClick={onSetup}>
-          Volver al inicio
-        </button>
+        {onRematch ? (
+          <button className="btn btn-accent btn-block" onClick={onRematch}>
+            Otra ronda
+          </button>
+        ) : (
+          <p className="peek-sub center-t">
+            Esperando a que la anfitriona empiece otra ronda…
+          </p>
+        )}
+        {onSetup && (
+          <button className="btn btn-ghost btn-block" onClick={onSetup}>
+            {setupLabel}
+          </button>
+        )}
       </div>
     </div>
   )

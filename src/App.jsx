@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import Setup from './screens/Setup.jsx'
 import Reveal from './screens/Reveal.jsx'
 import Discuss from './screens/Discuss.jsx'
@@ -6,20 +14,45 @@ import Vote from './screens/Vote.jsx'
 import Results from './screens/Results.jsx'
 import PackEditor from './screens/PackEditor.jsx'
 import Scores from './screens/Scores.jsx'
+import { onlineAvailable } from './online/config.js'
 import { PACKS, normItem } from './data/packs.js'
-import { createRound, mostVoted, tally } from './game.js'
+import { addScores, createRound, resolveVotes } from './game.js'
 import { useLocalStorage } from './hooks/useLocalStorage.js'
 import { useWakeLock } from './hooks/useWakeLock.js'
 
+// El modo multijugador (y Supabase) solo se descarga si se usa
+const Online = lazy(() => import('./screens/online/Online.jsx'))
+
 const DEFAULT_GRADIENT = ['#c8a684', '#8a6f55']
 
+// Enlace/QR de una sala: ?sala=CODIGO
+function readRoomParam() {
+  const code = new URLSearchParams(location.search).get('sala')
+  if (!code) return null
+  history.replaceState(null, '', location.pathname)
+  return code
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 6)
+}
+
 export default function App() {
-  const [screen, setScreen] = useState('setup')
+  const [roomParam] = useState(readRoomParam)
+  const [screen, setScreen] = useState(() =>
+    onlineAvailable && (roomParam || sessionStorage.getItem('zz.room'))
+      ? 'online'
+      : 'setup',
+  )
+  // Colores del bloque en el modo multijugador (para el fondo)
+  const [onlineLook, setOnlineLook] = useState(null)
   const [players, setPlayers] = useLocalStorage('zz.players', [])
   // El marcador es solo de la sesión: se reinicia al cerrar la web
   const [scores, setScores] = useState({})
   const [customPacks, setCustomPacks] = useLocalStorage('zz.customPacks', [])
-  const [defaultPlayers, setDefaultPlayers] = useLocalStorage('zz.defaultPlayers', [])
+  const [defaultPlayers, setDefaultPlayers] = useLocalStorage(
+    'zz.defaultPlayers',
+    [],
+  )
   const [, setDefaultsApplied] = useLocalStorage('zz.defaultsApplied', false)
   const [privatePacks, setPrivatePacks] = useState(null)
   // Ziztuz de invitado: solo sesión, para no enseñar la lista guardada sin código
@@ -168,7 +201,13 @@ export default function App() {
     }
     const item = pool[Math.floor(Math.random() * pool.length)]
     usedWords.current.add(item.w)
-    const r = createRound(cfg.players, cfg.impostors, item.w, pack.name, cfg.hint)
+    const r = createRound(
+      cfg.players,
+      cfg.impostors,
+      item.w,
+      pack.name,
+      cfg.hint,
+    )
     setRound({
       ...r,
       hint: item.h,
@@ -184,29 +223,21 @@ export default function App() {
   }
 
   function finishVotes(votes) {
-    const t = tally(votes)
-    const mv = mostVoted(t)
-    const caught = !mv.tie && round.impostors.includes(mv.index)
-    setRound({ ...round, votes, result: { caught, accused: mv.index, tie: mv.tie, tally: t } })
-    setScores((prev) => {
-      const next = { ...prev }
-      round.players.forEach((p, i) => {
-        const isImp = round.impostors.includes(i)
-        const won = caught ? !isImp : isImp
-        next[p] = (next[p] || 0) + (won ? (isImp ? 2 : 1) : 0)
-      })
-      return next
-    })
+    const result = resolveVotes(round, votes)
+    setRound({ ...round, votes, result })
+    setScores((prev) => addScores(prev, round, result.caught))
     setScreen('results')
   }
+
+  const look = screen === 'online' ? onlineLook : round
 
   return (
     <div
       className="app"
       style={
-        round
+        look
           ? {
-              background: `linear-gradient(170deg, ${round.g1}38, ${round.g2}2b), #f1ede7`,
+              background: `linear-gradient(170deg, ${look.g1}38, ${look.g2}2b), #f1ede7`,
             }
           : undefined
       }
@@ -225,7 +256,26 @@ export default function App() {
           onStart={startRound}
           onEditor={() => setScreen('editor')}
           onScores={() => setScreen('scores')}
+          onOnline={onlineAvailable ? () => setScreen('online') : null}
         />
+      )}
+      {screen === 'online' && (
+        <Suspense fallback={<div className="screen center" />}>
+          <Online
+            key="online"
+            packs={packs}
+            photos={playerPhotos}
+            locked={locked}
+            onUnlock={unlock}
+            usedWords={usedWords}
+            initialCode={roomParam}
+            onLook={setOnlineLook}
+            onExit={() => {
+              setOnlineLook(null)
+              setScreen('setup')
+            }}
+          />
+        </Suspense>
       )}
       {screen === 'reveal' && round && (
         <Reveal
@@ -239,7 +289,12 @@ export default function App() {
         <Discuss key="discuss" round={round} onVote={() => setScreen('vote')} />
       )}
       {screen === 'vote' && round && (
-        <Vote key="vote" round={round} photos={playerPhotos} onDone={finishVotes} />
+        <Vote
+          key="vote"
+          round={round}
+          photos={playerPhotos}
+          onDone={finishVotes}
+        />
       )}
       {screen === 'results' && round && (
         <Results
