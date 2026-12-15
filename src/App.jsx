@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Setup from './screens/Setup.jsx'
 import Reveal from './screens/Reveal.jsx'
 import Discuss from './screens/Discuss.jsx'
@@ -27,6 +27,10 @@ export default function App() {
   const [playerPhotos, setPlayerPhotos] = useState({})
   const [groupImg, setGroupImg] = useState(null)
   const [round, setRound] = useState(null)
+  // Palabras ya jugadas en esta sesión (compartido entre bloques, así
+  // "Todo mezclado" tampoco repite las de los bloques sueltos). Solo en
+  // memoria: no se guardan palabras privadas en el móvil.
+  const usedWords = useRef(new Set())
   useWakeLock()
 
   // Aplica datos privados (de words.private.json en local o de /api/words
@@ -155,7 +159,15 @@ export default function App() {
 
   function startRound(cfg) {
     const pack = packs.find((p) => p.id === cfg.packId) ?? packs[0]
-    const item = normItem(pack.words[Math.floor(Math.random() * pack.words.length)])
+    const all = pack.words.map(normItem)
+    let pool = all.filter((x) => !usedWords.current.has(x.w))
+    if (!pool.length) {
+      // Bloque agotado: se vuelve a empezar, sin repetir la última palabra
+      all.forEach((x) => usedWords.current.delete(x.w))
+      pool = all.length > 1 ? all.filter((x) => x.w !== round?.word) : all
+    }
+    const item = pool[Math.floor(Math.random() * pool.length)]
+    usedWords.current.add(item.w)
     const r = createRound(cfg.players, cfg.impostors, item.w, pack.name, cfg.hint)
     setRound({
       ...r,
