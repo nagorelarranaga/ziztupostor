@@ -157,6 +157,14 @@ export default function App() {
 
   const locked = !privatePacks?.length
 
+  // Volver a la pantalla principal olvida el código: hay que meterlo otra vez
+  function goHome() {
+    setPrivatePacks(null)
+    setPlayerPhotos({})
+    setGroupImg(null)
+    setScreen('home')
+  }
+
   const packs = useMemo(() => {
     const base = privatePacks?.length ? privatePacks : PACKS
     // Con bloques privados se añade TODO MEZCLADO: todas las palabras juntas
@@ -267,7 +275,7 @@ export default function App() {
           onStart={startRound}
           onEditor={() => setScreen('editor')}
           onScores={() => setScreen('scores')}
-          onBack={onlineAvailable ? () => setScreen('home') : null}
+          onBack={onlineAvailable ? goHome : null}
         />
       )}
       {screen === 'online' && (
@@ -283,7 +291,7 @@ export default function App() {
             onLook={setOnlineLook}
             onExit={() => {
               setOnlineLook(null)
-              setScreen('home')
+              goHome()
             }}
           />
         </Suspense>
