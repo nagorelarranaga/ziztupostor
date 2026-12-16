@@ -109,8 +109,45 @@ function Room({
     }
   }, [isHost, phase, round, usedWords])
 
+  // La anfitriona cuenta a las demás qué bloque y ajustes ha elegido
+  const pack = packs.find((p) => p.id === cfg.packId) ?? packs[0]
+  const settingsKey = JSON.stringify([cfg, pack?.id, pack?.words.length])
+  useEffect(() => {
+    if (!isHost || phase !== 'lobby' || !pack) return
+    act('settings', {
+      ...cfg,
+      packName: pack.name,
+      packImg: pack.img,
+      packFlag: pack.flag,
+      g1: pack.g1,
+      g2: pack.g2,
+      words: pack.words.length,
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isHost, phase, settingsKey, act])
+
+  // La anfitriona (que ha metido el código) comparte las fotos de perfil de
+  // las que están en la sala, para que todas las vean. Solo viajan a la sala.
+  const photosKey = state
+    ? state.players
+        .filter(
+          (p) => photos[p.name] && state.photos?.[p.name] !== photos[p.name],
+        )
+        .map((p) => p.name)
+        .join('|')
+    : ''
+  useEffect(() => {
+    if (!isHost || !photosKey || !state) return
+    const share = {}
+    state.players.forEach((p) => {
+      if (photos[p.name]) share[p.name] = photos[p.name]
+    })
+    act('photos', { photos: share })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isHost, photosKey, act])
+  const allPhotos = { ...(state?.photos || {}), ...photos }
+
   async function start() {
-    const pack = packs.find((p) => p.id === cfg.packId) ?? packs[0]
     const all = pack.words.map(normItem)
     let pool = all.filter((x) => !usedWords.current.has(x.w))
     if (!pool.length) {
@@ -178,16 +215,12 @@ function Room({
         <Lobby
           state={state}
           online={onlineSet}
-          photos={photos}
+          photos={allPhotos}
           packs={packs}
           locked={locked}
           onUnlock={onUnlock}
           cfg={cfg}
-          setCfg={(next) => {
-            setCfg(next)
-            const pack = packs.find((p) => p.id === next.packId)
-            act('settings', { ...next, packName: pack?.name })
-          }}
+          setCfg={setCfg}
           onStart={start}
           onKick={(pid) => act('kick', { pid })}
           onLeave={leave}
@@ -259,7 +292,7 @@ function Room({
         <OnlineVote
           state={state}
           online={onlineSet}
-          photos={photos}
+          photos={allPhotos}
           onVote={(suspect) => act('vote', { suspect })}
           onClose={() => act('closeVote')}
         />

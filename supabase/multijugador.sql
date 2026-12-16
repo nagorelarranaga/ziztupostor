@@ -22,9 +22,12 @@ create table if not exists zz_rooms (
   settings jsonb,
   scores jsonb not null default '{}',
   round jsonb,
+  photos jsonb not null default '{}',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+-- Fotos de perfil que comparte la anfitriona (solo las ven las de la sala)
+alter table zz_rooms add column if not exists photos jsonb not null default '{}';
 
 create table if not exists zz_players (
   pid uuid primary key default gen_random_uuid(),
@@ -94,6 +97,10 @@ begin
     'hostPid', rm.host_pid,
     'settings', rm.settings,
     'scores', rm.scores,
+    -- Solo las fotos de quien está ahora en la sala
+    'photos', coalesce((
+      select jsonb_object_agg(key, value) from jsonb_each(rm.photos)
+      where key in (select name from zz_players where code = p_code)), '{}'),
     'players', coalesce((
       select jsonb_agg(jsonb_build_object('pid', pid, 'name', name) order by joined_at)
       from zz_players where code = p_code), '[]'),
@@ -320,9 +327,28 @@ begin
     if not is_host or rm.phase <> 'lobby' then return zz_view(pl.code, pl.pid); end if;
     update zz_rooms set settings = jsonb_build_object(
       'packName', zz_clean(p_data->>'packName', 40),
+      'packImg', zz_clean(p_data->>'packImg', 200),
+      'packFlag', zz_clean(p_data->>'packFlag', 8),
+      'g1', case when p_data->>'g1' ~ '^#[0-9a-fA-F]{3,8}$' then p_data->>'g1' end,
+      'g2', case when p_data->>'g2' ~ '^#[0-9a-fA-F]{3,8}$' then p_data->>'g2' end,
+      'words', coalesce((p_data->>'words')::int, 0),
       'impostors', coalesce((p_data->>'impostors')::int, 1),
       'hint', coalesce((p_data->>'hint')::boolean, true),
       'timer', coalesce((p_data->>'timer')::int, 0))
+    where code = pl.code;
+
+  when 'photos' then
+    -- La anfitriona (que tiene el código) comparte las fotos de perfil de
+    -- las que están en la sala. Solo imágenes en data URL y de tamaño avatar.
+    if not is_host then return zz_view(pl.code, pl.pid); end if;
+    update zz_rooms set photos = coalesce((
+      select jsonb_object_agg(key, value)
+      from (select key, value from jsonb_each(coalesce(p_data->'photos', '{}'))
+            where jsonb_typeof(value) = 'string'
+              and value->>0 like 'data:image/%'
+              and length(value->>0) <= 150000
+              and key in (select name from zz_players where code = pl.code)
+            limit 20) q), '{}')
     where code = pl.code;
 
   when 'start' then
@@ -366,9 +392,10 @@ begin
       'votes', '{}'::jsonb,
       'discussStartedAt', null,
       'result', null);
-    update zz_rooms set round = r, phase = 'reveal', settings = jsonb_build_object(
-      'packName', pack_name, 'impostors', k,
-      'hint', r->'impostorHint', 'timer', r->'timer')
+    update zz_rooms set round = r, phase = 'reveal',
+      settings = coalesce(settings, '{}') || jsonb_build_object(
+        'packName', pack_name, 'impostors', k,
+        'hint', r->'impostorHint', 'timer', r->'timer')
     where code = pl.code;
 
   when 'seen' then

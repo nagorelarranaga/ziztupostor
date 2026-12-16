@@ -3,6 +3,7 @@ import Avatar from '../../components/Avatar.jsx'
 import LockCard from '../../components/LockCard.jsx'
 import PackGrid from '../../components/PackGrid.jsx'
 import RoundOptions from '../../components/RoundOptions.jsx'
+import { packStyle } from '../../components/packStyle.js'
 
 function joinUrl(code) {
   return `${location.origin}${location.pathname}?sala=${code}`
@@ -131,10 +132,34 @@ export default function Lobby({
       ) : (
         <>
           {state.settings?.packName && (
-            <div className="card">
-              <div className="row-sub">bloque elegido</div>
-              <div className="row-title">{state.settings.packName}</div>
-            </div>
+            <>
+              <div className="label">Bloque elegido</div>
+              <div className="packs">
+                <div
+                  className="pack on"
+                  style={packStyle({
+                    img: state.settings.packImg,
+                    g1: state.settings.g1 || '#c8a684',
+                    g2: state.settings.g2 || '#8a6f55',
+                  })}
+                >
+                  <span className="pack-name">
+                    {state.settings.packFlag && (
+                      <span className="pack-flag">
+                        {state.settings.packFlag}
+                      </span>
+                    )}
+                    {state.settings.packName}
+                  </span>
+                  {state.settings.words > 0 && (
+                    <span className="pack-count">
+                      {state.settings.words}{' '}
+                      {state.settings.words === 1 ? 'palabra' : 'palabras'}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </>
           )}
           <p className="peek-sub center-t">
             Esperando a que la anfitriona empiece la partida…
