@@ -6,7 +6,8 @@ const TIMER_OPTIONS = [
   { label: '5 min', value: 300 },
 ]
 
-// Ajustes de la ronda: nº de ziztupostors, pista y tiempo de debate
+// Ajustes de la ronda en una sola lista (como en Ajustes del iPhone):
+// nº de ziztupostors, pista y tiempo de debate
 export default function RoundOptions({
   impostors: imp,
   maxImpostors,
@@ -19,12 +20,9 @@ export default function RoundOptions({
   readOnly = false,
 }) {
   return (
-    <div
-      className={readOnly ? 'readonly' : undefined}
-      style={{ display: 'contents' }}
-    >
-      <div className="card row-between">
-        <div>
+    <div className={`group ${readOnly ? 'readonly' : ''}`}>
+      <div className="group-row">
+        <div className="row-text">
           <div className="row-title">Ziztupostors</div>
           <div className="row-sub">
             {imp} {imp === 1 ? 'ziztupostorra' : 'ziztupostors'} ·{' '}
@@ -37,7 +35,7 @@ export default function RoundOptions({
             onClick={() => setImpostors(Math.max(1, imp - 1))}
             aria-label="Menos ziztupostors"
           >
-            -
+            −
           </button>
           <b>{imp}</b>
           <button
@@ -50,17 +48,16 @@ export default function RoundOptions({
         </div>
       </div>
 
-      <div className="card row-between">
-        <div>
+      <div className="group-row">
+        <div className="row-text">
           <div className="row-title">Pista para ziztupostor</div>
-          <div className="row-sub">
-            Recibe una pista de la palabra (o la categoría)
-          </div>
+          <div className="row-sub">Recibe una pista de la palabra</div>
         </div>
         <button
           className={`switch ${hint ? 'on' : ''}`}
           role="switch"
           aria-checked={hint}
+          aria-label="Pista para ziztupostor"
           disabled={readOnly}
           onClick={() => setHint(!hint)}
         >
@@ -68,13 +65,15 @@ export default function RoundOptions({
         </button>
       </div>
 
-      <div className="card">
+      <div className="group-row col">
         <div className="row-title">Tiempo de debate</div>
-        <div className="optrow">
+        <div className="segmented" role="radiogroup">
           {TIMER_OPTIONS.map((o) => (
             <button
               key={o.value}
-              className={`pill ${timer === o.value ? 'on' : ''}`}
+              role="radio"
+              aria-checked={timer === o.value}
+              className={timer === o.value ? 'on' : ''}
               disabled={readOnly}
               onClick={() => setTimer(o.value)}
             >

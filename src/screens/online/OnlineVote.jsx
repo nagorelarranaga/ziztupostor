@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import Avatar from '../../components/Avatar.jsx'
+import { LargeTitle } from '../../components/NavBar.jsx'
+import SuspectList from '../../components/SuspectList.jsx'
 
 export default function OnlineVote({
   state,
@@ -16,30 +17,27 @@ export default function OnlineVote({
   if (me.vote == null) {
     return (
       <div className="screen">
-        <div className="label-top">tu voto, {me.name}</div>
-        <img className="bolt bolt-q" src="rayo.png" alt="" />
-        <h2 className="vote-q">¿Quién es ziztupostor?</h2>
-        <div className="suspects">
-          {round.players.map((p, j) =>
-            j === me.index ? null : (
-              <button
-                key={p}
-                className="suspect"
-                disabled={sending}
-                onClick={async () => {
-                  setSending(true)
-                  navigator.vibrate?.(10)
-                  await onVote(j)
-                  setSending(false)
-                }}
-              >
-                <Avatar name={p} i={j} img={photos[p]} />
-                {p}
-              </button>
-            ),
-          )}
+        <div className="status-row">
+          <span>Tu voto, {me.name}</span>
+          <span>
+            {round.voted.length} de {round.players.length} han votado
+          </span>
         </div>
-        <p className="peek-sub center-t">Tu voto es secreto hasta el final.</p>
+        <LargeTitle sub="Tu voto es secreto hasta el final.">
+          ¿Quién es ziztupostor?
+        </LargeTitle>
+        <SuspectList
+          players={round.players}
+          me={me.index}
+          photos={photos}
+          busy={sending}
+          onVote={async (j) => {
+            setSending(true)
+            navigator.vibrate?.(10)
+            await onVote(j)
+            setSending(false)
+          }}
+        />
       </div>
     )
   }

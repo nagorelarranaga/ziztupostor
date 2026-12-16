@@ -256,7 +256,6 @@ export default function App() {
       {screen === 'home' && (
         <Home
           key="home"
-          groupImg={groupImg}
           onSingle={() => setScreen('setup')}
           onOnline={() => setScreen('online')}
         />
@@ -284,6 +283,7 @@ export default function App() {
             key="online"
             packs={packs}
             photos={playerPhotos}
+            groupImg={groupImg}
             locked={locked}
             onUnlock={unlock}
             usedWords={usedWords}
@@ -305,7 +305,12 @@ export default function App() {
         />
       )}
       {screen === 'discuss' && round && (
-        <Discuss key="discuss" round={round} onVote={() => setScreen('vote')} />
+        <Discuss
+          key="discuss"
+          round={round}
+          photos={playerPhotos}
+          onVote={() => setScreen('vote')}
+        />
       )}
       {screen === 'vote' && round && (
         <Vote
@@ -319,6 +324,7 @@ export default function App() {
         <Results
           key="results"
           round={round}
+          photos={playerPhotos}
           scores={scores}
           onRematch={() => startRound(round.cfg)}
           onSetup={() => {

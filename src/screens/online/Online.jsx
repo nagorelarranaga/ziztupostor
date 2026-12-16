@@ -20,6 +20,7 @@ const normName = (n) =>
 export default function Online({
   packs,
   photos,
+  groupImg = null,
   locked,
   onUnlock,
   usedWords,
@@ -64,6 +65,7 @@ export default function Online({
       session={session}
       packs={packs}
       photos={photos}
+      groupImg={groupImg}
       locked={locked}
       onUnlock={onUnlock}
       usedWords={usedWords}
@@ -82,6 +84,7 @@ function Room({
   session,
   packs,
   photos,
+  groupImg = null,
   locked,
   onUnlock,
   usedWords,
@@ -234,6 +237,7 @@ function Room({
           state={state}
           online={onlineSet}
           photos={allPhotos}
+          groupImg={groupImg}
           packs={packs}
           locked={locked}
           onUnlock={onUnlock}
@@ -292,6 +296,7 @@ function Room({
         <Discuss
           key={round.discussStartedAt}
           round={round}
+          photos={allPhotos}
           onVote={() => act('openVote')}
           sync={{
             startedAt: room.toLocal(round.discussStartedAt),
@@ -324,6 +329,7 @@ function Room({
         {banner}
         <Results
           round={round}
+          photos={allPhotos}
           scores={Object.fromEntries(
             Object.entries(state.scores || {}).filter(([n]) =>
               state.players.some((p) => p.name === n),

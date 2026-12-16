@@ -3,6 +3,8 @@ import Avatar from '../components/Avatar.jsx'
 import LockCard from '../components/LockCard.jsx'
 import PackGrid from '../components/PackGrid.jsx'
 import RoundOptions from '../components/RoundOptions.jsx'
+import GroupPhoto from '../components/GroupPhoto.jsx'
+import NavBar, { LargeTitle, NavAction } from '../components/NavBar.jsx'
 
 export default function Setup({
   players,
@@ -39,38 +41,31 @@ export default function Setup({
 
   return (
     <div className="screen">
-      {onBack && (
-        <div className="back-row">
-          <button className="iconbtn" onClick={onBack} aria-label="Volver">
-            ‹
-          </button>
-        </div>
-      )}
-      <header className="hero">
-        <h1 className="hero-title">
-          ZIZTU<span>POSTOR</span>
-        </h1>
-      </header>
+      <NavBar
+        onBack={onBack}
+        right={<NavAction onClick={onScores}>Marcador</NavAction>}
+      />
+      <LargeTitle sub="Pasaos el móvil. Mínimo 3 ziztuz.">
+        Un único móvil
+      </LargeTitle>
 
       {groupImg && !groupImgErr && (
-        <div className="group-photo-wrap">
-          <img
-            className="group-photo"
-            src={groupImg}
-            alt="ziztubizian"
-            onError={() => setGroupImgErr(true)}
-          />
-          <img className="bolt bolt-tr" src="rayo.png" alt="" />
-          <img className="bolt bolt-bl" src="rayo.png" alt="" />
-        </div>
+        <GroupPhoto
+          src={groupImg}
+          label="Grupo desbloqueado"
+          onError={() => setGroupImgErr(true)}
+        />
       )}
 
       {locked && <LockCard onUnlock={onUnlock} />}
 
-      <div className="label">Ziztuz · {players.length}</div>
-      <div className="card plist">
+      <div className="label">
+        <span>Ziztuz</span>
+        <span>{players.length}</span>
+      </div>
+      <div className="group">
         {players.map((p, i) => (
-          <div className="player-row" key={p}>
+          <div className="group-row player-row" key={p}>
             <Avatar name={p} i={i} img={photos[p]} />
             <span className="player-name">{p}</span>
             <button
@@ -82,7 +77,8 @@ export default function Setup({
             </button>
           </div>
         ))}
-        <div className="addrow">
+        <div className="group-row addrow">
+          <span className="add-circle">+</span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -92,22 +88,16 @@ export default function Setup({
             enterKeyHint="done"
           />
           <button
-            className="addbtn"
+            className="add-text"
             onClick={addPlayer}
             disabled={!name.trim()}
-            aria-label="Añadir"
           >
-            +
+            Añadir
           </button>
         </div>
-        {players.length === 0 && (
-          <p className="empty">
-            Mínimo 3 ziztuz. Se juega pasando un solo móvil.
-          </p>
-        )}
         {!locked && defaultPlayers.some((n) => !players.includes(n)) && (
           <button
-            className="linkish"
+            className="group-row linkish"
             onClick={() =>
               setPlayers([
                 ...players,
@@ -119,6 +109,11 @@ export default function Setup({
           </button>
         )}
       </div>
+      {players.length < 3 && (
+        <p className="foot-note">
+          Mínimo 3 ziztuz. Se juega pasando un solo móvil.
+        </p>
+      )}
 
       <div className="label">Bloques</div>
       <PackGrid
@@ -149,9 +144,6 @@ export default function Setup({
           }
         >
           {ready ? 'Empezar partida' : 'Añade al menos 3 ziztuz'}
-        </button>
-        <button className="btn btn-ghost btn-block" onClick={onScores}>
-          Marcador de ziztupostor
         </button>
       </div>
     </div>

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import Avatar from '../components/Avatar.jsx'
 import RoleCard from '../components/RoleCard.jsx'
+import Progress from '../components/Progress.jsx'
+import { LargeTitle } from '../components/NavBar.jsx'
 
 export default function Reveal({ round, photos = {}, onDone }) {
   const [i, setI] = useState(0)
@@ -30,15 +32,25 @@ export default function Reveal({ round, photos = {}, onDone }) {
 
   if (stage === 'pass') {
     return (
-      <div className="screen center">
-        <div className="pass-kicker">
-          ziztu {i + 1} de {round.players.length} · pasa el móvil a
+      <div className="screen">
+        <div className="status-row">
+          <span>
+            Ziztu {i + 1} de {round.players.length}
+          </span>
+          <Progress i={i} n={round.players.length} />
         </div>
-        <div className="pass-name">
-          <Avatar name={name} i={i} img={photos[name]} big />
-          {name}
+        <div className="pass-body">
+          <div className="pass-kicker">Pasa el móvil a</div>
+          <div className="pass-name">
+            <Avatar name={name} i={i} img={photos[name]} big />
+            {name}
+          </div>
+          <p className="peek-sub">
+            Solo {name} puede mirar su papel.
+            <br />
+            Las demás, mirad hacia otro lado.
+          </p>
         </div>
-        <p className="peek-sub">Solo {name} puede mirar su papel.</p>
         <button
           className="btn btn-primary btn-block cta"
           onClick={() => setStage('peek')}
@@ -50,7 +62,16 @@ export default function Reveal({ round, photos = {}, onDone }) {
   }
 
   return (
-    <div className="screen center">
+    <div className="screen">
+      <div className="status-row">
+        <span>Papel de {name}</span>
+        <span>
+          {i + 1} de {round.players.length}
+        </span>
+      </div>
+      <LargeTitle sub="Mantén pulsada la tarjeta para verlo.">
+        Tu papel
+      </LargeTitle>
       <RoleCard key={i} look={round} role={role} onSeen={() => setSeen(true)} />
       <button
         className="btn btn-primary btn-block cta"

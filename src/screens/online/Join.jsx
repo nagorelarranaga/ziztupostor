@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import Avatar from '../../components/Avatar.jsx'
 import LockCard from '../../components/LockCard.jsx'
+import NavBar, { LargeTitle } from '../../components/NavBar.jsx'
 import { lastName, loadSession } from '../../online/session.js'
 import { createRoom, ERRORS, joinRoom } from '../../online/useRoom.js'
 
@@ -48,12 +50,8 @@ export default function Join({
 
   return (
     <div className="screen">
-      <div className="topbar">
-        <button className="iconbtn" onClick={onExit} aria-label="Volver">
-          ‹
-        </button>
-        <div className="topbar-title">Cada una con su móvil</div>
-      </div>
+      <NavBar onBack={onExit} />
+      <LargeTitle sub="Cada una con su móvil.">Multijugador</LargeTitle>
 
       {saved && !initialCode && (
         <div className="card">
@@ -75,38 +73,47 @@ export default function Join({
 
       {notice && <div className="notice-card">{notice}</div>}
 
-      {locked && onUnlock && <LockCard onUnlock={onUnlock} />}
-
-      <div className="mode-tabs">
+      <div className="segmented big" role="tablist">
         <button
-          className={`mode-tab ${mode === 'join' ? 'on' : ''}`}
+          role="tab"
+          aria-selected={mode === 'join'}
+          className={mode === 'join' ? 'on' : ''}
           onClick={() => setMode('join')}
         >
-          <span className="mode-emoji">🙋‍♀️</span>
-          <span className="mode-title">Unirme</span>
-          <span className="mode-sub">Tengo el código de una sala</span>
+          Unirme a una sala
         </button>
         <button
-          className={`mode-tab ${mode === 'create' ? 'on' : ''}`}
+          role="tab"
+          aria-selected={mode === 'create'}
+          className={mode === 'create' ? 'on' : ''}
           onClick={() => setMode('create')}
         >
-          <span className="mode-emoji">👑</span>
-          <span className="mode-title">Crear sala</span>
-          <span className="mode-sub">Elijo el bloque y mando yo</span>
+          Crear sala
         </button>
       </div>
 
+      {mode === 'create' && locked && onUnlock && (
+        <LockCard onUnlock={onUnlock} />
+      )}
+
       <div className="label">Tu nombre</div>
-      <div className="card">
-        <input
-          className="field field-flush"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Cómo te llamas"
-          maxLength={14}
-          autoComplete="off"
-          enterKeyHint="done"
-        />
+      <div className="group">
+        <div className="group-row">
+          {n ? (
+            <Avatar name={n} i={0} />
+          ) : (
+            <span className="add-circle">?</span>
+          )}
+          <input
+            className="field field-flush"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Cómo te llamas"
+            maxLength={14}
+            autoComplete="off"
+            enterKeyHint="done"
+          />
+        </div>
       </div>
 
       {mode === 'join' ? (
@@ -114,7 +121,7 @@ export default function Join({
           <div className="label">Código de la sala</div>
           <div className="card">
             <input
-              className="field field-flush code-field"
+              className="field code-field"
               value={code}
               onChange={(e) =>
                 setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
@@ -127,20 +134,24 @@ export default function Join({
               enterKeyHint="go"
             />
           </div>
+          <p className="foot-note">
+            Pídeselo a quien ha creado la sala o abre el enlace que te ha
+            mandado.
+          </p>
         </>
       ) : (
         <>
           <div className="label">Código de la sala</div>
           <div className="card">
-            <div className="optrow optrow-flush">
+            <div className="segmented">
               <button
-                className={`pill ${codeMode === 'auto' ? 'on' : ''}`}
+                className={codeMode === 'auto' ? 'on' : ''}
                 onClick={() => setCodeMode('auto')}
               >
                 Automático
               </button>
               <button
-                className={`pill ${codeMode === 'mine' ? 'on' : ''}`}
+                className={codeMode === 'mine' ? 'on' : ''}
                 onClick={() => setCodeMode('mine')}
               >
                 Lo elijo yo

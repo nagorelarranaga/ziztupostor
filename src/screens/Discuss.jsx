@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import Avatar from '../components/Avatar.jsx'
+import NavBar, { LargeTitle, NavAction } from '../components/NavBar.jsx'
 
 const R = 52
 const C = 2 * Math.PI * R
 
 // sync (modo multijugador): { startedAt, isHost, onRestart }. El tiempo se
 // calcula a partir de la hora de inicio del servidor, igual en todos los móviles.
-export default function Discuss({ round, onVote, sync = null }) {
+export default function Discuss({ round, onVote, sync = null, photos = {} }) {
   const order = round.players.map(
     (_, k) => (round.start + k) % round.players.length,
   )
@@ -43,80 +45,84 @@ export default function Discuss({ round, onVote, sync = null }) {
   const mm = Math.floor(Math.max(0, left) / 60)
   const ss = String(Math.max(0, left) % 60).padStart(2, '0')
 
-  return (
-    <div className="screen center">
-      <div className="label-top">ronda de pistas</div>
-      <p className="rules">
-        Por turnos, cada una dice <b>una palabra o pista</b> relacionada con la
-        palabra secreta. La ziztupostor finge que la conoce.
-      </p>
+  const pauseBtn =
+    total > 0 && !sync ? (
+      done ? (
+        <NavAction
+          onClick={() => {
+            setLeft(total)
+            setRun(true)
+          }}
+        >
+          Reiniciar
+        </NavAction>
+      ) : (
+        <NavAction onClick={() => setRun(!run)}>
+          {run ? 'Pausar' : 'Seguir'}
+        </NavAction>
+      )
+    ) : total > 0 && sync?.isHost ? (
+      <NavAction onClick={sync.onRestart}>Reiniciar</NavAction>
+    ) : null
 
-      <div className="turn-card card">
-        <div className="turn-kicker">empieza</div>
-        <div className="turn-name">{round.players[round.start]}</div>
-        <div className="chips">
-          {order.map((idx, k) => (
-            <span key={idx} className={`chip ${k === 0 ? 'first' : ''}`}>
-              {round.players[idx]}
-            </span>
-          ))}
-        </div>
-      </div>
+  return (
+    <div className="screen">
+      <NavBar right={pauseBtn} />
+      <LargeTitle sub="Por turnos, cada una dice una palabra o pista. La ziztupostor finge que la conoce.">
+        Ronda de pistas
+      </LargeTitle>
 
       {total > 0 && (
         <div className={`timer ${done ? 'done' : ''}`}>
           <svg viewBox="0 0 120 120">
+            <defs>
+              <linearGradient id="ring-sand" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#c8a684" />
+                <stop offset="1" stopColor="#8a6f55" />
+              </linearGradient>
+            </defs>
             <circle cx="60" cy="60" r={R} className="ring-bg" />
             <circle
               cx="60"
               cy="60"
               r={R}
               className="ring-fg"
-              style={!done && round.g2 ? { stroke: round.g2 } : undefined}
               strokeDasharray={C}
               strokeDashoffset={C * (1 - pct)}
             />
           </svg>
-          <div className="timer-text">{done ? '¡YA!' : `${mm}:${ss}`}</div>
+          <div className="timer-text">
+            {done ? '¡YA!' : `${mm}:${ss}`}
+            <small>{done ? 'a votar' : 'de debate'}</small>
+          </div>
         </div>
       )}
 
-      {total > 0 && sync && sync.isHost && (
-        <div className="timer-btns">
-          <button className="btn btn-ghost" onClick={sync.onRestart}>
-            Reiniciar
-          </button>
-        </div>
-      )}
-
-      {total > 0 && !sync && (
-        <div className="timer-btns">
-          {done ? (
-            <button
-              className="btn btn-ghost"
-              onClick={() => {
-                setLeft(total)
-                setRun(true)
-              }}
-            >
-              Reiniciar
-            </button>
-          ) : (
-            <button className="btn btn-ghost" onClick={() => setRun(!run)}>
-              {run ? 'Pausar' : 'Seguir'}
-            </button>
-          )}
-        </div>
-      )}
+      <div className="label">Orden</div>
+      <div className="group">
+        {order.map((idx, k) => (
+          <div key={idx} className={`group-row ${k === 0 ? 'first' : ''}`}>
+            <Avatar
+              name={round.players[idx]}
+              i={idx}
+              img={photos[round.players[idx]]}
+            />
+            <span className="player-name">{round.players[idx]}</span>
+            {k === 0 && <span className="row-tag">Empieza</span>}
+          </div>
+        ))}
+      </div>
 
       {sync && !sync.isHost ? (
-        <p className="peek-sub cta">
+        <p className="peek-sub center-t cta">
           Cuando acabéis, la anfitriona abre la votación en los móviles.
         </p>
       ) : (
-        <button className="btn btn-accent btn-block cta" onClick={onVote}>
-          {done ? '¡Tiempo! A votar' : 'Votar a ziztupostor'}
-        </button>
+        <div className="cta">
+          <button className="btn btn-accent btn-block" onClick={onVote}>
+            {done ? '¡Tiempo! A votar' : 'Votar a ziztupostor'}
+          </button>
+        </div>
       )}
     </div>
   )

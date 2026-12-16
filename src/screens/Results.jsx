@@ -1,6 +1,9 @@
+import Avatar from '../components/Avatar.jsx'
+
 // onRematch = null → este móvil no manda (multijugador): espera a la anfitriona
 export default function Results({
   round,
+  photos = {},
   scores,
   onRematch,
   onSetup,
@@ -16,16 +19,13 @@ export default function Results({
   return (
     <div className="screen">
       <div className={`outcome ${result.caught ? 'win' : 'lose'}`}>
-        <div className="outcome-kicker">
+        <span className="outcome-kicker">
           {result.caught
-            ? 'cazada'
+            ? 'Cazada'
             : result.tie
-              ? 'empate en la votación'
-              : 'se escapó'}
-        </div>
-        {!result.caught && (
-          <img className="bolt bolt-outcome" src="rayo.png" alt="" />
-        )}
+              ? 'Empate en la votación'
+              : 'Se escapó'}
+        </span>
         <h2 className="outcome-title">
           {result.caught ? 'Ziztubizian gana' : 'Gana ziztupostor'}
         </h2>
@@ -36,32 +36,41 @@ export default function Results({
         )}
       </div>
 
-      <div className="card reveal-word">
-        <div className="row-sub">la palabra era</div>
-        <div className="word-big">{round.word}</div>
-      </div>
-
-      <div className="card">
-        <div className="row-sub">
-          {round.impostors.length === 1
-            ? 'la ziztupostorra era'
-            : 'las ziztupostors eran'}
+      <div className="result-tiles">
+        <div
+          className="tile tile-word"
+          style={
+            round.packImg
+              ? {
+                  background: `linear-gradient(160deg, ${round.g1}66, ${round.g2}88), linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.55)), url('${round.packImg}') center/cover`,
+                }
+              : {
+                  background: `linear-gradient(140deg, ${round.g1 || '#4a4a4e'}, ${round.g2 || '#1c1c1e'})`,
+                }
+          }
+        >
+          <span className="tile-kicker">La palabra era</span>
+          <span className="tile-word-text">{round.word}</span>
         </div>
-        <div className="imps">
+        <div className="tile">
+          <span className="tile-kicker">
+            {round.impostors.length === 1 ? 'Ziztupostorra' : 'Ziztupostors'}
+          </span>
           {impostorNames.map((n) => (
-            <span key={n} className="imp-chip">
+            <span key={n} className="tile-person">
+              <Avatar name={n} i={round.players.indexOf(n)} img={photos[n]} />
               {n}
             </span>
           ))}
         </div>
       </div>
 
-      <div className="card">
-        <div className="row-title">Votos</div>
+      <div className="label">Votos</div>
+      <div className="group">
         {round.players.map((p, i) => {
           const v = result.tally[i] || 0
           return (
-            <div key={p} className="tally-row">
+            <div key={p} className="group-row tally-row">
               <span className="tally-name">{p}</span>
               <div className="tally-track">
                 <div
@@ -76,16 +85,18 @@ export default function Results({
       </div>
 
       {standings.length > 0 && (
-        <div className="card">
-          <div className="row-title">Marcador</div>
-          {standings.map(([n, s], k) => (
-            <div key={n} className="score-row">
-              <span className="score-pos">{k + 1}</span>
-              <span className="score-name">{n}</span>
-              <span className="score-pts">{s}</span>
-            </div>
-          ))}
-        </div>
+        <>
+          <div className="label">Marcador</div>
+          <div className="group">
+            {standings.map(([n, s], k) => (
+              <div key={n} className="group-row score-row">
+                <span className="score-pos">{k + 1}</span>
+                <span className="score-name">{n}</span>
+                <span className="score-pts">{s}</span>
+              </div>
+            ))}
+          </div>
+        </>
       )}
 
       <div className="cta">
@@ -99,7 +110,7 @@ export default function Results({
           </p>
         )}
         {onSetup && (
-          <button className="btn btn-ghost btn-block" onClick={onSetup}>
+          <button className="btn btn-plain btn-block" onClick={onSetup}>
             {setupLabel}
           </button>
         )}

@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import Avatar from '../components/Avatar.jsx'
+import Progress from '../components/Progress.jsx'
+import { LargeTitle } from '../components/NavBar.jsx'
+import SuspectList from '../components/SuspectList.jsx'
 
 export default function Vote({ round, photos = {}, onDone }) {
   const [i, setI] = useState(0)
@@ -20,16 +23,25 @@ export default function Vote({ round, photos = {}, onDone }) {
 
   if (stage === 'pass') {
     return (
-      <div className="screen center">
-        <div className="pass-kicker">
-          votación {i + 1} de {round.players.length} · pasa el móvil a
+      <div className="screen">
+        <div className="status-row">
+          <span>
+            Votación {i + 1} de {round.players.length}
+          </span>
+          <Progress i={i} n={round.players.length} />
         </div>
-        <div className="pass-name">
-          <Avatar name={name} i={i} img={photos[name]} big />
-          {name}
+        <div className="pass-body">
+          <div className="pass-kicker">Pasa el móvil a</div>
+          <div className="pass-name">
+            <Avatar name={name} i={i} img={photos[name]} big />
+            {name}
+          </div>
+          <p className="peek-sub">Vota en secreto. Sin soplar.</p>
         </div>
-        <p className="peek-sub">Vota en secreto. Sin soplar.</p>
-        <button className="btn btn-primary btn-block cta" onClick={() => setStage('choose')}>
+        <button
+          className="btn btn-primary btn-block cta"
+          onClick={() => setStage('choose')}
+        >
           Soy {name}
         </button>
       </div>
@@ -38,20 +50,22 @@ export default function Vote({ round, photos = {}, onDone }) {
 
   return (
     <div className="screen">
-      <div className="label-top">voto de {name}</div>
-      <img className="bolt bolt-q" src="rayo.png" alt="" />
-      <h2 className="vote-q">¿Quién es ziztupostor?</h2>
-      <div className="suspects">
-        {round.players.map((p, j) =>
-          j === i ? null : (
-            <button key={p} className="suspect" onClick={() => choose(j)}>
-              <Avatar name={p} i={j} img={photos[p]} />
-              {p}
-            </button>
-          ),
-        )}
+      <div className="status-row">
+        <span>Voto de {name}</span>
+        <span>
+          {i + 1} de {round.players.length}
+        </span>
       </div>
-      <p className="peek-sub center-t">Tu voto es secreto hasta el final.</p>
+      <LargeTitle sub="Tu voto es secreto hasta el final.">
+        ¿Quién es ziztupostor?
+      </LargeTitle>
+      <SuspectList
+        key={i}
+        players={round.players}
+        me={i}
+        photos={photos}
+        onVote={choose}
+      />
     </div>
   )
 }

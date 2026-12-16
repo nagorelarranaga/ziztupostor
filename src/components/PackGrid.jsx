@@ -1,3 +1,4 @@
+import { CheckIcon } from './Icons.jsx'
 import { packStyle } from './packStyle.js'
 
 export default function PackGrid({ packs, packId, onPick, onEditor }) {
@@ -9,7 +10,13 @@ export default function PackGrid({ packs, packId, onPick, onEditor }) {
           className={`pack ${packId === p.id ? 'on' : ''}`}
           style={packStyle(p)}
           onClick={() => onPick(p.id)}
+          aria-pressed={packId === p.id}
         >
+          {packId === p.id && (
+            <span className="pack-check">
+              <CheckIcon size={11} />
+            </span>
+          )}
           <span className="pack-name">
             {p.flag && <span className="pack-flag">{p.flag}</span>}
             {p.name}
@@ -26,7 +33,7 @@ export default function PackGrid({ packs, packId, onPick, onEditor }) {
           aria-label="Crear bloque privado"
         >
           <span className="pack-plus">+</span>
-          <span className="pack-count">Nuevo bloque</span>
+          <span className="pack-count">Nuevo</span>
         </button>
       )}
     </div>

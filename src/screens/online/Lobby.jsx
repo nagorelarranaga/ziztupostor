@@ -1,4 +1,8 @@
+import { useState } from 'react'
 import Avatar from '../../components/Avatar.jsx'
+import GroupPhoto from '../../components/GroupPhoto.jsx'
+import { ShareIcon } from '../../components/Icons.jsx'
+import NavBar, { LargeTitle } from '../../components/NavBar.jsx'
 import LockCard from '../../components/LockCard.jsx'
 import PackGrid from '../../components/PackGrid.jsx'
 import RoundOptions from '../../components/RoundOptions.jsx'
@@ -8,6 +12,7 @@ export default function Lobby({
   state,
   online,
   photos = {},
+  groupImg = null,
   packs,
   locked,
   onUnlock,
@@ -18,6 +23,27 @@ export default function Lobby({
   onLeave,
 }) {
   const isHost = state.me.isHost
+  const [copied, setCopied] = useState(false)
+  const [photoErr, setPhotoErr] = useState(false)
+
+  async function share() {
+    const url = `${location.origin}${location.pathname}?sala=${state.code}`
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: 'Ziztupostor',
+          text: `Sala ${state.code}`,
+          url,
+        })
+        return
+      }
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {
+      // compartir cancelado
+    }
+  }
   const here = state.players.filter(
     (p) => online.has(p.pid) || p.pid === state.me.pid,
   )
@@ -34,9 +60,9 @@ export default function Lobby({
   const scoreboard = standings.length > 0 && (
     <>
       <div className="label">Marcador</div>
-      <div className="card">
+      <div className="group">
         {standings.map(([n, pts], k) => (
-          <div key={n} className="score-row">
+          <div key={n} className="group-row score-row">
             <span className="score-pos">{k + 1}</span>
             <span className="score-name">{n}</span>
             <span className="score-pts">{pts}</span>
@@ -48,15 +74,47 @@ export default function Lobby({
 
   return (
     <div className="screen">
-      <div className="label-top">sala</div>
-      <div className="room-code">{state.code}</div>
+      <NavBar />
+      <LargeTitle>
+        {groupImg && !locked && isHost
+          ? 'Sala del grupo'
+          : isHost
+            ? 'Tu sala'
+            : 'Sala'}
+      </LargeTitle>
 
-      <div className="label">Ziztuz · {here.length}</div>
-      <div className="card plist">
+      <div className="code-card">
+        <span className="code-text">
+          <span className="code-kicker">Código de la sala</span>
+          <span className="code-value">{state.code}</span>
+        </span>
+        <button className="code-share" onClick={share}>
+          <ShareIcon />
+          {copied ? 'Copiado' : 'Compartir'}
+        </button>
+      </div>
+
+      {isHost && !locked && groupImg && !photoErr && (
+        <GroupPhoto
+          src={groupImg}
+          label="Código del grupo puesto"
+          onError={() => setPhotoErr(true)}
+        />
+      )}
+      {isHost && locked && <LockCard onUnlock={onUnlock} />}
+
+      <div className="label">
+        <span>En la sala</span>
+        <span>{here.length}</span>
+      </div>
+      <div className="group">
         {state.players.map((p, i) => {
           const on = online.has(p.pid) || p.pid === state.me.pid
           return (
-            <div className={`player-row ${on ? '' : 'off'}`} key={p.pid}>
+            <div
+              className={`group-row player-row ${on ? '' : 'off'}`}
+              key={p.pid}
+            >
               <Avatar name={p.name} i={i} img={photos[p.name]} />
               <span className="player-name">
                 {p.name}
@@ -83,16 +141,15 @@ export default function Lobby({
             </div>
           )
         })}
-        {state.players.length < 3 && (
-          <p className="empty">
-            Mínimo 3 ziztuz. Que metan el código de arriba.
-          </p>
-        )}
       </div>
+      {state.players.length < 3 && (
+        <p className="foot-note">
+          Mínimo 3 ziztuz. Que metan el código de arriba.
+        </p>
+      )}
 
       {isHost ? (
         <>
-          {locked && <LockCard onUnlock={onUnlock} />}
           <div className="label">Bloques</div>
           <PackGrid
             packs={packs}
@@ -119,7 +176,7 @@ export default function Lobby({
             >
               {ready ? 'Empezar partida' : 'Esperando a más ziztuz…'}
             </button>
-            <button className="btn btn-ghost btn-block" onClick={onLeave}>
+            <button className="btn btn-plain btn-block" onClick={onLeave}>
               Cerrar sala
             </button>
           </div>
@@ -174,7 +231,7 @@ export default function Lobby({
             Esperando a que la anfitriona empiece la partida…
           </p>
           <div className="cta">
-            <button className="btn btn-ghost btn-block" onClick={onLeave}>
+            <button className="btn btn-plain btn-block" onClick={onLeave}>
               Salir de la sala
             </button>
           </div>

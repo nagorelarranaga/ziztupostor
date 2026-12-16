@@ -1,3 +1,4 @@
+import NavBar, { LargeTitle } from '../components/NavBar.jsx'
 import { useState } from 'react'
 
 export default function Scores({ scores, setScores, onBack }) {
@@ -6,22 +7,17 @@ export default function Scores({ scores, setScores, onBack }) {
 
   return (
     <div className="screen">
-      <div className="topbar">
-        <button className="iconbtn" onClick={onBack} aria-label="Volver">
-          ‹
-        </button>
-        <span className="topbar-title">Marcador</span>
-        <span className="iconbtn ghost" />
-      </div>
+      <NavBar onBack={onBack} />
+      <LargeTitle>Marcador</LargeTitle>
 
       {standings.length === 0 ? (
         <div className="empty-block">
           <p className="peek-sub">Todavía no hay puntos. Jugad una ronda.</p>
         </div>
       ) : (
-        <div className="card">
+        <div className="group">
           {standings.map(([n, s], k) => (
-            <div key={n} className="score-row">
+            <div key={n} className="group-row score-row">
               <span className="score-pos">{k + 1}</span>
               <span className="score-name">{n}</span>
               <span className="score-pts">{s}</span>
@@ -43,7 +39,10 @@ export default function Scores({ scores, setScores, onBack }) {
               ¿Seguro? Toca otra vez para borrar
             </button>
           ) : (
-            <button className="btn btn-ghost btn-block" onClick={() => setConfirm(true)}>
+            <button
+              className="btn btn-ghost btn-block"
+              onClick={() => setConfirm(true)}
+            >
               Reiniciar marcador
             </button>
           )}

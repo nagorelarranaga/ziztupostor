@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import RoleCard from '../../components/RoleCard.jsx'
+import { LargeTitle } from '../../components/NavBar.jsx'
 
 export default function OnlineReveal({ state, online, onSeen, onForce }) {
   const { round, me } = state
@@ -38,11 +39,17 @@ export default function OnlineReveal({ state, online, onSeen, onForce }) {
   }
 
   return (
-    <div className="screen center">
-      <div className="pass-kicker">
-        tu papel, {me.name} · {round.impostorCount}{' '}
-        {round.impostorCount === 1 ? 'ziztupostorra' : 'ziztupostors'} en juego
+    <div className="screen">
+      <div className="status-row">
+        <span>Papel de {me.name}</span>
+        <span>
+          {round.impostorCount}{' '}
+          {round.impostorCount === 1 ? 'ziztupostorra' : 'ziztupostors'}
+        </span>
       </div>
+      <LargeTitle sub="Mantén pulsada la tarjeta para verlo.">
+        Tu papel
+      </LargeTitle>
       <RoleCard look={round} role={me.role} onSeen={() => setPeeked(true)} />
       <button
         className="btn btn-primary btn-block cta"
