@@ -1403,3 +1403,12 @@ body {
   border-radius: 12px;
   margin-bottom: 8px;
 }
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 15px;
+}
+.info-row + .info-row {
+  border-top: 1px solid var(--sep);
+}

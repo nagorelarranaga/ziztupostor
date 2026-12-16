@@ -9,6 +9,13 @@ import Lobby from './Lobby.jsx'
 import OnlineReveal from './OnlineReveal.jsx'
 import OnlineVote from './OnlineVote.jsx'
 
+const normName = (n) =>
+  n
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase()
+
 // Modo multijugador: cada ziztu en su móvil, todas en la misma sala.
 export default function Online({
   packs,
@@ -128,24 +135,32 @@ function Room({
 
   // La anfitriona (que ha metido el código) comparte las fotos de perfil de
   // las que están en la sala, para que todas las vean. Solo viajan a la sala.
+  // Se compara el nombre sin mayúsculas ni tildes ("laia" = "Laia")
+  const roomPhotos = {}
+  if (state) {
+    const byNorm = Object.fromEntries(
+      Object.entries(photos).map(([n, img]) => [normName(n), img]),
+    )
+    state.players.forEach((p) => {
+      const img = byNorm[normName(p.name)]
+      if (img) roomPhotos[p.name] = img
+    })
+  }
   const photosKey = state
     ? state.players
         .filter(
-          (p) => photos[p.name] && state.photos?.[p.name] !== photos[p.name],
+          (p) =>
+            roomPhotos[p.name] && state.photos?.[p.name] !== roomPhotos[p.name],
         )
         .map((p) => p.name)
         .join('|')
     : ''
   useEffect(() => {
-    if (!isHost || !photosKey || !state) return
-    const share = {}
-    state.players.forEach((p) => {
-      if (photos[p.name]) share[p.name] = photos[p.name]
-    })
-    act('photos', { photos: share })
+    if (!isHost || !photosKey) return
+    act('photos', { photos: roomPhotos })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isHost, photosKey, act])
-  const allPhotos = { ...(state?.photos || {}), ...photos }
+  const allPhotos = { ...(state?.photos || {}), ...photos, ...roomPhotos }
 
   async function start() {
     const all = pack.words.map(normItem)

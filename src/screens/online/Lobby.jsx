@@ -33,6 +33,25 @@ export default function Lobby({
   const ready = here.length >= 3
   const pack = packs.find((p) => p.id === cfg.packId) ?? packs[0]
 
+  const guestImp = Math.min(state.settings?.impostors || 1, maxImpostors)
+  const standings = Object.entries(state.scores || {})
+    .filter(([n]) => state.players.some((p) => p.name === n))
+    .sort((a, b) => b[1] - a[1])
+  const scoreboard = standings.length > 0 && (
+    <>
+      <div className="label">Marcador</div>
+      <div className="card">
+        {standings.map(([n, pts], k) => (
+          <div key={n} className="score-row">
+            <span className="score-pos">{k + 1}</span>
+            <span className="score-name">{n}</span>
+            <span className="score-pts">{pts}</span>
+          </div>
+        ))}
+      </div>
+    </>
+  )
+
   async function share() {
     try {
       if (navigator.share) await navigator.share({ title: 'ZIZTUPOSTOR', url })
@@ -116,6 +135,7 @@ export default function Lobby({
             timer={cfg.timer}
             setTimer={(timer) => setCfg({ ...cfg, timer })}
           />
+          {scoreboard}
           <div className="cta">
             <button
               className="btn btn-accent btn-block"
@@ -161,6 +181,30 @@ export default function Lobby({
               </div>
             </>
           )}
+          {state.settings && (
+            <>
+              <div className="label">Partida</div>
+              <div className="card">
+                <div className="info-row">
+                  <span>Ziztupostors</span>
+                  <b>{guestImp}</b>
+                </div>
+                <div className="info-row">
+                  <span>Pista para ziztupostor</span>
+                  <b>{state.settings.hint ? 'Sí' : 'No'}</b>
+                </div>
+                <div className="info-row">
+                  <span>Tiempo de debate</span>
+                  <b>
+                    {state.settings.timer
+                      ? `${Math.round(state.settings.timer / 60)} min`
+                      : 'Sin límite'}
+                  </b>
+                </div>
+              </div>
+            </>
+          )}
+          {scoreboard}
           <p className="peek-sub center-t">
             Esperando a que la anfitriona empiece la partida…
           </p>
