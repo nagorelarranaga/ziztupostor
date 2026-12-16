@@ -4,8 +4,10 @@ El juego del impostor hecho a medida para mi cuadrilla 💛 Una persona recibe
 "ZIZTUPOSTOR" mientras las demás ven una palabra secreta. Ronda de pistas,
 debate, votación secreta y drama. Mucho drama. 🎭
 
-Se juega pasando un solo móvil 📱 o cada una desde el suyo, en una sala con
-código. Nada de apps ni registros.
+Nada de apps ni registros. Al abrir la web eliges cómo jugáis:
+
+- 📱 **Un único móvil**: os vais pasando el móvil para ver el papel y votar.
+- 👯‍♀️ **Multijugador**: cada una con su móvil, en una sala con código.
 
 ## 🚀 Jugar en local
 
@@ -14,35 +16,53 @@ npm install
 npm run dev
 ```
 
-Abre `http://localhost:5173` en el móvil (misma wifi: usa la IP que muestra Vite
-con `npm run dev -- --host`).
+Abre `http://localhost:5173`. Para probar en el móvil (misma wifi), arranca con
+`npm run dev -- --host` y abre la IP que muestra Vite.
 
-## 🎮 Cómo se juega
+## 🎮 Un único móvil
 
-1. **Ziztuz** 👯‍♀️: añade los nombres (mínimo 3). Se quedan guardados en el móvil.
-2. **Bloque** 🎨: elige una categoría o crea la vuestra.
-3. **Revelación** 🤫: pasa el móvil una a una. Cada ziztu **mantiene pulsado**
+1. **Ziztuz** 👯‍♀️: añade los nombres (mínimo 3). Se quedan guardados en el
+   móvil. Con los bloques privados desbloqueados, "Restaurar ziztuz de la
+   cuadrilla" vuelve a poner a las de siempre.
+2. **Bloque** 🎨: elige una categoría o crea la vuestra con **"Nuevo bloque"**.
+3. **Partida** ⚙️: cuántas ziztupostors hay, si reciben una pista y si el
+   debate tiene temporizador (sin límite, 1, 2, 3 o 5 minutos).
+4. **Revelación** 🤫: pasa el móvil una a una. Cada ziztu **mantiene pulsado**
    para ver su papel en secreto y suelta para ocultarlo.
-4. **Debate** 🗣️: ronda de pistas por turnos, con temporizador opcional.
-5. **Votación** 🗳️: cada una vota en secreto quién cree que es la ziztupostor.
-6. **Resultado** ⚡: se revela la palabra, la(s) ziztupostor(s) y el marcador.
+5. **Debate** 🗣️: ronda de pistas por turnos, con el temporizador si lo hay.
+6. **Votación** 🗳️: cada una vota en secreto quién cree que es la ziztupostor.
+7. **Resultado** ⚡: se revela la palabra, la(s) ziztupostor(s) y el marcador.
+   Desde ahí, revancha con los mismos ajustes o vuelta a la configuración.
+
+En una misma sesión no se repiten palabras. Cuando un bloque se acaba, vuelve a
+empezar.
 
 ## 📱 Multijugador: cada una con su móvil
 
-En la pantalla inicial, **"Jugar cada una con su móvil"**:
+En la pantalla inicial, **"Multijugador"**:
 
-1. Una crea la sala (elige bloque y ajustes, como siempre) y sale un código de
-   4 letras.
-2. Las demás meten el código y su nombre.
+1. **Crear sala** 👑: escribes tu nombre y eliges el código. Puede ser
+   automático (4 letras) o lo eliges tú (de 4 a 6 letras o números). Después
+   eliges el bloque y los ajustes, como siempre.
+2. **Unirme** 🙋‍♀️: las demás escriben su nombre y el código de la sala.
+   También se puede entrar con un enlace del tipo `?sala=CODIGO`.
 3. Cada móvil recibe **solo su papel**: lo reparte el servidor y la
    ziztupostor nunca recibe la palabra. Las pistas, en voz alta.
-4. Se vota desde cada móvil; cuando votan todas sale el resultado en todos.
+4. Se vota desde cada móvil. Cuando votan todas, sale el resultado en todos.
 
-Si un móvil se bloquea o se recarga la página, vuelve solo a la sala con su
-papel. Si alguien se queda sin batería, la anfitriona puede cerrar la votación
-sin su voto o empezar el debate sin esperarla. Si se va la anfitriona, otra
-puede "coger el mando". Para las palabras privadas, solo la anfitriona necesita
-el código: las demás no ven los bloques, solo su palabra.
+Más cosas de la sala:
+
+- Las invitadas ven el bloque y los ajustes, pero bloqueados: solo los cambia
+  la anfitriona. El marcador lo ven todas.
+- La anfitriona puede **echar** a alguien (le sale "La anfitriona X te ha
+  echado"). Si **cierra la sala**, salen todas.
+- Si un móvil se bloquea o se recarga la página, vuelve solo a la sala con su
+  papel ("Tienes una sala abierta").
+- Si alguien se queda sin batería, la anfitriona puede cerrar la votación sin
+  su voto o empezar el debate sin esperarla.
+- Si se va la anfitriona, otra puede "coger el mando".
+- Para los bloques privados, solo la anfitriona necesita el código: las demás
+  no ven los bloques, solo su palabra.
 
 ### Cómo está montado
 
@@ -56,40 +76,38 @@ el código: las demás no ven los bloques, solo su palabra.
   - `VITE_SUPABASE_URL` → la Project URL
   - `VITE_SUPABASE_KEY` → la clave anon / publishable
 
-  En local van en `.env.local` (copia `.env.example`); en Vercel, en
-  **Settings → Environment Variables** (Production y Preview). Sin ellas el
-  botón de multijugador no aparece y todo sigue como antes.
+  En local van en `.env.local` (copia `.env.example`). En Vercel, en
+  **Settings → Environment Variables** (Production y Preview). Sin ellas no
+  sale la pantalla de elegir modo: la web va directa al modo de un único
+  móvil.
 - Si cambias de proyecto de Supabase, cambia también su dominio en el
   `connect-src` de `vercel.json`.
-- Ojo: un proyecto gratis de Supabase se pausa tras una semana sin uso; se
+- Ojo: un proyecto gratis de Supabase se pausa tras una semana sin uso. Se
   reactiva desde su panel.
-
-### Probar en local
-
-```bash
-npm install
-npm run dev
-```
-
-Abre varias pestañas en `http://localhost:5173`: cada pestaña es una jugadora
-distinta. Para probar con móviles de verdad: `npm run dev -- --host` y abre la
-IP que sale.
+- Para probar en local, abre varias pestañas en `http://localhost:5173`: cada
+  pestaña es una jugadora distinta.
 
 ## 🏆 Puntuación
 
 - Las ziztuz cazan a la ziztupostor → +1 a cada inocente.
 - La ziztupostor escapa → +2 a cada ziztupostor.
-- El marcador se guarda en el móvil entre partidas.
+- El marcador dura mientras la web está abierta. Al cerrarla, empieza de cero.
+- Si quitas a una ziztu de la lista, también se borran sus puntos.
 
-## 🔒 Palabras privadas (IMPORTANTE)
+## 🔒 Bloques privados (IMPORTANTE)
 
-El repo solo trae bloques **genéricos**. Las palabras privadas de la cuadrilla
-tienen dos vías, ninguna llega al repositorio:
+El repo solo trae bloques **genéricos** (Comida, Sitios, Animales, Cosas de
+casa, De fiesta, Profesiones y Viajes). Las palabras privadas de la cuadrilla
+nunca llegan al repositorio. Hay tres vías:
 
-1. **Editor en la app** (recomendado): "Crear un nuevo bloque privado" en la
-   pantalla inicial. Se guarda en `localStorage` del móvil. Nada sale del
-   dispositivo. 🤫
-2. **Archivo local**: copia `public/words.private.example.json` a
+1. **Código** 🔑 (en la web desplegada): en "Bloques privados", el botón
+   **"Tengo código →"**. Funciona en los dos modos. El código no se guarda:
+   hay que meterlo en cada sesión, y volver a la pantalla principal lo pide
+   otra vez. Con los bloques privados aparece también **"Todo mezclado"**,
+   con todas las palabras juntas.
+2. **Editor en la app**: "Nuevo bloque" en la lista de bloques. Se guarda en
+   `localStorage` del móvil. Nada sale del dispositivo. 🤫
+3. **Archivo local**: copia `public/words.private.example.json` a
    `public/words.private.json` y edítalo. Está en `.gitignore`, así que **nunca
    se sube a GitHub**. La app lo detecta sola al arrancar.
 
@@ -106,6 +124,7 @@ tienen dos vías, ninguna llega al repositorio:
       "id": "bloque1",
       "name": "NUESTRO BLOQUE",
       "img": "private/bloque1.jpg",
+      "flag": "🇵🇹",
       "g1": "#c8a684",
       "g2": "#8a6f55",
       "words": [
@@ -119,28 +138,30 @@ tienen dos vías, ninguna llega al repositorio:
 ```
 
 - `players` (opcional): ziztuz predeterminadas. Se cargan la primera vez;
-  después se pueden quitar/añadir en la app y se guardan en el móvil.
+  después se pueden quitar o añadir en la app y se guardan en el móvil.
   Cada una puede ser `"Nombre"` o `{ "name": "Nombre", "img": "private/foto.jpg" }`
   para foto de perfil (las fotos van en `public/private/`, ignoradas por git).
-- `groupImg` (opcional): foto del grupo en la pantalla inicial 📸
-- `packs`: lista de bloques. Si existen, **sustituyen** a los genéricos.
+- `groupImg` (opcional): foto del grupo 📸
+- `packs`: lista de bloques. Si existen, **sustituyen** a los genéricos. Cada
+  bloque necesita al menos 3 palabras.
 - `img` (opcional): estampado de la tarjeta. Usa `public/patterns/` para
   imágenes que sí pueden subir al repo (aparecen en la web desplegada) o
   `public/private/` para las que no.
+- `flag` (opcional): una bandera para la tarjeta del bloque.
 - `g1`/`g2` (opcional): colores de la tarjeta, en hex.
-- `h` es la **pista que ve la ziztupostorra** (opcional). También puedes usar
+- `h` es la **pista que ve la ziztupostor** (opcional). También puedes usar
   `"word"`/`"hint"` como claves, o strings sin pista.
 
 > ⚠️ Si haces `npm run build`, recuerda que `dist/` incluirá una copia de
 > `words.private.json` y `public/private/` si existen. Para una versión
 > pública, bórralos antes de compilar o usa solo el editor de la app.
 
-## 🌍 Desplegar en Vercel (con código secreto)
+## 🌍 Desplegar en Vercel
 
 La web pública no incluye las palabras privadas: se sirven desde la función
 `api/words.js` solo si el código es correcto. Para desplegar:
 
-1. Sube el repo a GitHub (puede ser público - no hay datos privados ✅).
+1. Sube el repo a GitHub (puede ser público, no hay datos privados ✅).
 2. En Vercel: **Import project** → elige el repo → Deploy (detecta Vite solo).
 3. Genera las variables ejecutando `npm run photoenv`. Escribe
    `public/private/vercel-env.txt` (ignorado por git) con todo listo.
@@ -149,21 +170,21 @@ La web pública no incluye las palabras privadas: se sirven desde la función
    - `ZIZTU_WORDS` → el JSON completo de vuestras palabras
    - `ZIZTU_IMG_<NOMBRE>` → una por cada foto de perfil (data URL ya
      comprimida a avatar, generada por el script)
-   - `ZIZTU_GROUP_IMG` → la foto de grupo de la pantalla inicial
-5. Redeploy. Listo: al abrir la web, el botón **"Tengo código →"** desbloquea
-   los bloques privados, las fotos de perfil y la foto de grupo. Se guarda
-   en cada móvil - solo se pide una vez. 🎉
+   - `ZIZTU_GROUP_IMG` → la foto de grupo
+5. Para el multijugador, añade también `VITE_SUPABASE_URL` y
+   `VITE_SUPABASE_KEY` (ver "Cómo está montado").
+6. Redeploy. Listo: el botón **"Tengo código →"** desbloquea los bloques
+   privados y las fotos de perfil. 🎉
 
-Si una jugadora no tiene `ZIZTU_IMG_`, se muestra su inicial; sin
-`ZIZTU_GROUP_IMG` no sale la foto de grupo. Los estampados
+Si una jugadora no tiene `ZIZTU_IMG_`, se muestra su inicial. Los estampados
 (`public/patterns/`) sí se suben en el repo y se ven siempre.
 
 ## 🛠️ Tech
 
-React 19 + Vite. Función serverless en `api/`. En el modo de un móvil todo el
-estado está en el dispositivo (`localStorage`); el multijugador usa Supabase.
-PWA: se puede "Añadir a pantalla de inicio" y mantiene la
-pantalla encendida durante la partida. ⚡
+React 19 + Vite. Función serverless en `api/`. En el modo de un único móvil
+todo el estado está en el dispositivo (`localStorage`). El multijugador usa
+Supabase y solo se descarga si se usa. PWA: se puede "Añadir a pantalla de
+inicio" y mantiene la pantalla encendida durante la partida. ⚡
 
 ## 📦 Publicar (estático, sin código)
 
