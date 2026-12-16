@@ -44,6 +44,8 @@ export default function Online({
   if (!session) {
     return (
       <Join
+        locked={locked}
+        onUnlock={onUnlock}
         initialCode={initialCode}
         notice={notice}
         onJoined={(s) => {

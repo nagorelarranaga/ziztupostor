@@ -1,9 +1,17 @@
 import { useState } from 'react'
+import LockCard from '../../components/LockCard.jsx'
 import { lastName, loadSession } from '../../online/session.js'
 import { createRoom, ERRORS, joinRoom } from '../../online/useRoom.js'
 
 // Crear sala o unirse con el código (o desde el enlace: ?sala=CODIGO)
-export default function Join({ initialCode = '', notice, onJoined, onExit }) {
+export default function Join({
+  initialCode = '',
+  notice,
+  locked = false,
+  onUnlock,
+  onJoined,
+  onExit,
+}) {
   const [name, setName] = useState(lastName)
   const [code, setCode] = useState(initialCode || '')
   const [mode, setMode] = useState('join') // 'join' | 'create'
@@ -66,6 +74,8 @@ export default function Join({ initialCode = '', notice, onJoined, onExit }) {
       )}
 
       {notice && <div className="notice-card">{notice}</div>}
+
+      {locked && onUnlock && <LockCard onUnlock={onUnlock} />}
 
       <div className="mode-tabs">
         <button

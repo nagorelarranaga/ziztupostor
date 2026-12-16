@@ -16,7 +16,7 @@ export default function Setup({
   onStart,
   onEditor,
   onScores,
-  onOnline = null,
+  onBack = null,
 }) {
   const [name, setName] = useState('')
   const [impostors, setImpostors] = useState(1)
@@ -39,6 +39,13 @@ export default function Setup({
 
   return (
     <div className="screen">
+      {onBack && (
+        <div className="back-row">
+          <button className="iconbtn" onClick={onBack} aria-label="Volver">
+            ‹
+          </button>
+        </div>
+      )}
       <header className="hero">
         <h1 className="hero-title">
           ZIZTU<span>POSTOR</span>
@@ -95,8 +102,7 @@ export default function Setup({
         </div>
         {players.length === 0 && (
           <p className="empty">
-            Mínimo 3 ziztuz. Se juega pasando un solo móvil (o cada una con el
-            suyo, abajo).
+            Mínimo 3 ziztuz. Se juega pasando un solo móvil.
           </p>
         )}
         {!locked && defaultPlayers.some((n) => !players.includes(n)) && (
@@ -144,11 +150,6 @@ export default function Setup({
         >
           {ready ? 'Empezar partida' : 'Añade al menos 3 ziztuz'}
         </button>
-        {onOnline && (
-          <button className="btn btn-primary btn-block" onClick={onOnline}>
-            Jugar cada una con su móvil 📱
-          </button>
-        )}
         <button className="btn btn-ghost btn-block" onClick={onScores}>
           Marcador de ziztupostor
         </button>

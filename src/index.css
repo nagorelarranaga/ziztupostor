@@ -1495,3 +1495,27 @@ body {
   text-align: center;
   margin-bottom: 12px;
 }
+.mode-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mode-big {
+  padding: 20px 20px 22px;
+}
+.mode-big .mode-emoji {
+  font-size: 32px;
+}
+.mode-big .mode-title {
+  font-size: 20px;
+}
+.mode-big .mode-sub {
+  font-size: 14px;
+}
+.back-row {
+  display: flex;
+  padding: 6px 0 0;
+}
+.lockcard-hero + .mode-tabs {
+  margin-top: 14px;
+}

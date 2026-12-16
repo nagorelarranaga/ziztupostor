@@ -14,6 +14,7 @@ import Vote from './screens/Vote.jsx'
 import Results from './screens/Results.jsx'
 import PackEditor from './screens/PackEditor.jsx'
 import Scores from './screens/Scores.jsx'
+import Home from './screens/Home.jsx'
 import { onlineAvailable } from './online/config.js'
 import { PACKS, normItem } from './data/packs.js'
 import { addScores, createRound, resolveVotes } from './game.js'
@@ -39,9 +40,11 @@ function readRoomParam() {
 export default function App() {
   const [roomParam] = useState(readRoomParam)
   const [screen, setScreen] = useState(() =>
-    onlineAvailable && (roomParam || sessionStorage.getItem('zz.room'))
-      ? 'online'
-      : 'setup',
+    !onlineAvailable
+      ? 'setup'
+      : roomParam || sessionStorage.getItem('zz.room')
+        ? 'online'
+        : 'home',
   )
   // Colores del bloque en el modo multijugador (para el fondo)
   const [onlineLook, setOnlineLook] = useState(null)
@@ -242,6 +245,14 @@ export default function App() {
           : undefined
       }
     >
+      {screen === 'home' && (
+        <Home
+          key="home"
+          groupImg={groupImg}
+          onSingle={() => setScreen('setup')}
+          onOnline={() => setScreen('online')}
+        />
+      )}
       {screen === 'setup' && (
         <Setup
           key="setup"
@@ -256,7 +267,7 @@ export default function App() {
           onStart={startRound}
           onEditor={() => setScreen('editor')}
           onScores={() => setScreen('scores')}
-          onOnline={onlineAvailable ? () => setScreen('online') : null}
+          onBack={onlineAvailable ? () => setScreen('home') : null}
         />
       )}
       {screen === 'online' && (
@@ -272,7 +283,7 @@ export default function App() {
             onLook={setOnlineLook}
             onExit={() => {
               setOnlineLook(null)
-              setScreen('setup')
+              setScreen('home')
             }}
           />
         </Suspense>
