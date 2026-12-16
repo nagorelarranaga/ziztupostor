@@ -2000,7 +2000,7 @@ button.group-row {
 .sheet {
   width: 100%;
   max-width: 440px;
-  max-height: 92dvh;
+  max-height: 100%;
   overflow-y: auto;
   box-sizing: border-box;
   background: var(--bg);
@@ -2071,7 +2071,16 @@ button.group-row {
   line-height: 1.4;
   color: #6f6a63;
 }
+.sheet.compact .sheet-ico,
+.sheet.compact .sheet-hero p {
+  display: none;
+}
+.sheet.compact .sheet-hero {
+  padding: 0;
+}
 .sheet-field {
+  flex: none;
+  scroll-margin: 20px;
   border: 0;
   outline: none;
   border-radius: 16px;

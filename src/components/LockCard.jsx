@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { LockIcon } from './Icons.jsx'
 
 // Franja de bloques privados. El código se mete en una hoja que sube desde abajo.
@@ -8,6 +8,21 @@ export default function LockCard({ onUnlock }) {
   const [busy, setBusy] = useState(false)
   const [codeError, setCodeError] = useState(false)
   const [showInfo, setShowInfo] = useState(false)
+  // Zona visible real de la pantalla (sin el teclado del móvil)
+  const [view, setView] = useState(null)
+
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!open || !vv) return
+    const update = () => setView({ top: vv.offsetTop, height: vv.height })
+    update()
+    vv.addEventListener('resize', update)
+    vv.addEventListener('scroll', update)
+    return () => {
+      vv.removeEventListener('resize', update)
+      vv.removeEventListener('scroll', update)
+    }
+  }, [open])
 
   async function tryUnlock() {
     if (!code.trim() || busy) return
@@ -33,9 +48,17 @@ export default function LockCard({ onUnlock }) {
       </button>
 
       {open && (
-        <div className="sheet-wrap" onClick={() => setOpen(false)}>
+        <div
+          className="sheet-wrap"
+          style={
+            view
+              ? { top: view.top, height: view.height, bottom: 'auto' }
+              : undefined
+          }
+          onClick={() => setOpen(false)}
+        >
           <div
-            className="sheet"
+            className={`sheet ${view && view.height < 560 ? 'compact' : ''}`}
             role="dialog"
             aria-label="Bloques privados"
             onClick={(e) => e.stopPropagation()}
