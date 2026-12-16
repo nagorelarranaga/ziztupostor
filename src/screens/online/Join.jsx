@@ -6,6 +6,7 @@ import { createRoom, ERRORS, joinRoom } from '../../online/useRoom.js'
 export default function Join({ initialCode = '', notice, onJoined, onExit }) {
   const [name, setName] = useState(lastName)
   const [code, setCode] = useState(initialCode || '')
+  const [mode, setMode] = useState('join') // 'join' | 'create'
   const [codeMode, setCodeMode] = useState('auto') // 'auto' | 'mine'
   const [myCode, setMyCode] = useState('')
   const [busy, setBusy] = useState(false)
@@ -25,6 +26,17 @@ export default function Join({ initialCode = '', notice, onJoined, onExit }) {
 
   const n = name.trim()
   const c = code.trim().toUpperCase()
+  const canJoin = !!n && c.length >= 4
+  const canCreate = !!n && (codeMode === 'auto' || myCode.length >= 4)
+
+  function submit() {
+    if (mode === 'join') return run(() => joinRoom(c, n))
+    return run(() =>
+      codeMode === 'mine'
+        ? createRoom(n, myCode, saved?.token ?? null)
+        : createRoom(n),
+    )
+  }
 
   return (
     <div className="screen">
@@ -53,10 +65,29 @@ export default function Join({ initialCode = '', notice, onJoined, onExit }) {
         </div>
       )}
 
+      <div className="mode-tabs">
+        <button
+          className={`mode-tab ${mode === 'join' ? 'on' : ''}`}
+          onClick={() => setMode('join')}
+        >
+          <span className="mode-emoji">🙋‍♀️</span>
+          <span className="mode-title">Unirme</span>
+          <span className="mode-sub">Tengo el código de una sala</span>
+        </button>
+        <button
+          className={`mode-tab ${mode === 'create' ? 'on' : ''}`}
+          onClick={() => setMode('create')}
+        >
+          <span className="mode-emoji">👑</span>
+          <span className="mode-title">Crear sala</span>
+          <span className="mode-sub">Elijo el bloque y mando yo</span>
+        </button>
+      </div>
+
       <div className="label">Tu nombre</div>
       <div className="card">
         <input
-          className="field"
+          className="field field-flush"
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Cómo te llamas"
@@ -66,87 +97,86 @@ export default function Join({ initialCode = '', notice, onJoined, onExit }) {
         />
       </div>
 
-      <div className="label">Unirme a una sala</div>
-      <div className="card">
-        <input
-          className="field code-field"
-          value={code}
-          onChange={(e) =>
-            setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
-          }
-          onKeyDown={(e) =>
-            e.key === 'Enter' && n && c && run(() => joinRoom(c, n))
-          }
-          placeholder="CÓDIGO"
-          maxLength={6}
-          autoComplete="off"
-          autoCapitalize="characters"
-          enterKeyHint="go"
-        />
-        <button
-          className="btn btn-primary btn-block"
-          disabled={busy || !n || c.length < 4}
-          onClick={() => run(() => joinRoom(c, n))}
-        >
-          {n ? 'Entrar' : 'Escribe tu nombre'}
-        </button>
-      </div>
-
-      {error && <div className="lock-note error">{error}</div>}
-
-      <div className="label">Crear una sala</div>
-      <div className="card">
-        <div className="row-title">Código de la sala</div>
-        <div className="optrow">
-          <button
-            className={`pill ${codeMode === 'auto' ? 'on' : ''}`}
-            onClick={() => setCodeMode('auto')}
-          >
-            Automático
-          </button>
-          <button
-            className={`pill ${codeMode === 'mine' ? 'on' : ''}`}
-            onClick={() => setCodeMode('mine')}
-          >
-            Lo elijo yo
-          </button>
-        </div>
-        {codeMode === 'mine' && (
-          <input
-            className="field code-field mycode-field"
-            value={myCode}
-            onChange={(e) =>
-              setMyCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
-            }
-            placeholder="TU CÓDIGO"
-            maxLength={6}
-            autoComplete="off"
-            autoCapitalize="characters"
-          />
-        )}
-        {codeMode === 'mine' && (
-          <p className="row-sub">De 4 a 6 letras o números.</p>
-        )}
-      </div>
+      {mode === 'join' ? (
+        <>
+          <div className="label">Código de la sala</div>
+          <div className="card">
+            <input
+              className="field field-flush code-field"
+              value={code}
+              onChange={(e) =>
+                setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
+              }
+              onKeyDown={(e) => e.key === 'Enter' && canJoin && submit()}
+              placeholder="CÓDIGO"
+              maxLength={6}
+              autoComplete="off"
+              autoCapitalize="characters"
+              enterKeyHint="go"
+            />
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="label">Código de la sala</div>
+          <div className="card">
+            <div className="optrow optrow-flush">
+              <button
+                className={`pill ${codeMode === 'auto' ? 'on' : ''}`}
+                onClick={() => setCodeMode('auto')}
+              >
+                Automático
+              </button>
+              <button
+                className={`pill ${codeMode === 'mine' ? 'on' : ''}`}
+                onClick={() => setCodeMode('mine')}
+              >
+                Lo elijo yo
+              </button>
+            </div>
+            {codeMode === 'mine' ? (
+              <>
+                <input
+                  className="field code-field"
+                  value={myCode}
+                  onChange={(e) =>
+                    setMyCode(
+                      e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''),
+                    )
+                  }
+                  onKeyDown={(e) => e.key === 'Enter' && canCreate && submit()}
+                  placeholder="TU CÓDIGO"
+                  maxLength={6}
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  enterKeyHint="go"
+                />
+                <p className="row-sub">De 4 a 6 letras o números.</p>
+              </>
+            ) : (
+              <p className="row-sub mode-note">
+                Te damos un código de 4 letras para compartir.
+              </p>
+            )}
+          </div>
+        </>
+      )}
 
       <div className="cta">
+        {error && <div className="lock-note error center-t">{error}</div>}
         <button
           className="btn btn-accent btn-block"
-          disabled={busy || !n || (codeMode === 'mine' && myCode.length < 4)}
-          onClick={() =>
-            run(() =>
-              codeMode === 'mine'
-                ? createRoom(n, myCode, saved?.token ?? null)
-                : createRoom(n),
-            )
-          }
+          disabled={busy || (mode === 'join' ? !canJoin : !canCreate)}
+          onClick={submit}
         >
-          Crear sala nueva
+          {busy
+            ? 'Un momento…'
+            : !n
+              ? 'Escribe tu nombre'
+              : mode === 'join'
+                ? 'Entrar en la sala'
+                : 'Crear sala'}
         </button>
-        <p className="peek-sub center-t">
-          Quien crea la sala elige el bloque y manda en la partida. Las demás
-          solo necesitan el código.
-        </p>
       </div>
     </div>
   )

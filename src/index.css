@@ -1354,7 +1354,6 @@ body {
   letter-spacing: 0.2em;
   font-weight: 700;
   text-align: center;
-  margin-bottom: 10px;
 }
 .player-row.off {
   opacity: 0.45;
@@ -1423,6 +1422,62 @@ body {
 .readonly .pill:disabled:not(.on) {
   opacity: 0.5;
 }
-.mycode-field {
-  margin: 12px 0 4px;
+.mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.mode-tab {
+  appearance: none;
+  border: 0;
+  text-align: left;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.15s var(--spring);
+}
+.mode-tab:active {
+  transform: scale(0.97);
+}
+.mode-tab.on {
+  background: #1c1c1e;
+  color: #fff;
+}
+.mode-emoji {
+  font-size: 26px;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.mode-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+.mode-sub {
+  font-size: 13px;
+  opacity: 0.65;
+  line-height: 1.3;
+}
+.field-flush {
+  margin-top: 0;
+}
+.optrow-flush {
+  margin-top: 0;
+}
+.code-field {
+  font-size: 22px;
+  padding: 14px;
+}
+.mode-note {
+  margin-top: 12px;
 }
