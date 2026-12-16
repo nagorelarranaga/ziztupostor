@@ -1,13 +1,8 @@
-import { useState } from 'react'
 import Avatar from '../../components/Avatar.jsx'
 import LockCard from '../../components/LockCard.jsx'
 import PackGrid from '../../components/PackGrid.jsx'
 import RoundOptions from '../../components/RoundOptions.jsx'
 import { packStyle } from '../../components/packStyle.js'
-
-function joinUrl(code) {
-  return `${location.origin}${location.pathname}?sala=${code}`
-}
 
 export default function Lobby({
   state,
@@ -22,9 +17,7 @@ export default function Lobby({
   onKick,
   onLeave,
 }) {
-  const [copied, setCopied] = useState(false)
   const isHost = state.me.isHost
-  const url = joinUrl(state.code)
   const here = state.players.filter(
     (p) => online.has(p.pid) || p.pid === state.me.pid,
   )
@@ -52,29 +45,10 @@ export default function Lobby({
     </>
   )
 
-  async function share() {
-    try {
-      if (navigator.share) await navigator.share({ title: 'ZIZTUPOSTOR', url })
-      else {
-        await navigator.clipboard.writeText(url)
-        setCopied(true)
-        setTimeout(() => setCopied(false), 1500)
-      }
-    } catch {
-      /* cancelado */
-    }
-  }
-
   return (
     <div className="screen">
       <div className="label-top">sala</div>
       <div className="room-code">{state.code}</div>
-      <p className="peek-sub center-t">Las demás entran con este código</p>
-      <div className="center-t">
-        <button className="linkish" onClick={share}>
-          {copied ? 'Enlace copiado ✓' : 'Compartir enlace'}
-        </button>
-      </div>
 
       <div className="label">Ziztuz · {here.length}</div>
       <div className="card plist">

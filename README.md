@@ -33,8 +33,7 @@ En la pantalla inicial, **"Jugar cada una con su móvil"**:
 
 1. Una crea la sala (elige bloque y ajustes, como siempre) y sale un código de
    4 letras.
-2. Las demás meten el código y su nombre (o abren el enlace de "Compartir
-   enlace").
+2. Las demás meten el código y su nombre.
 3. Cada móvil recibe **solo su papel**: lo reparte el servidor y la
    ziztupostor nunca recibe la palabra. Las pistas, en voz alta.
 4. Se vota desde cada móvil; cuando votan todas sale el resultado en todos.
