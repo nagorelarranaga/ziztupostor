@@ -1,6 +1,6 @@
 {
-  "name": "ZIZTUPOSTOR",
-  "short_name": "ZIZTUPOSTOR",
+  "name": "ziztupostor",
+  "short_name": "ziztupostor",
   "description": "El juego de ziztupostor de ziztubizian",
   "start_url": ".",
   "display": "standalone",
