@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase.js'
 
+// Aviso cuando la anfitriona te echa de la sala
+export const kickedMessage = (by) =>
+  by
+    ? `La anfitriona ${by} te ha echado de la sala.`
+    : 'Te han echado de la sala.'
+
 export const ERRORS = {
   nosala: 'Esa sala no existe (o ya ha terminado).',
   fuera: 'Ya no estás en esta sala.',
@@ -35,8 +41,8 @@ export function useRoom(session, onKicked) {
   const apply = useCallback((v) => {
     if (!v) return
     if (v.error) {
-      if (['fuera', 'nosala', 'cerrada'].includes(v.error))
-        kickedRef.current?.(v.error)
+      if (['fuera', 'nosala', 'cerrada', 'echada'].includes(v.error))
+        kickedRef.current?.(v.error, v.by)
       else setError(v.error)
       return
     }

@@ -28,6 +28,8 @@ create table if not exists zz_rooms (
 );
 -- Fotos de perfil que comparte la anfitriona (solo las ven las de la sala)
 alter table zz_rooms add column if not exists photos jsonb not null default '{}';
+-- A quién ha echado la anfitriona (token → su nombre), para avisarle
+alter table zz_rooms add column if not exists kicked jsonb not null default '{}';
 
 create table if not exists zz_players (
   pid uuid primary key default gen_random_uuid(),
@@ -298,6 +300,19 @@ begin
 end $$;
 
 -- Estado de la sala visto por la jugadora del token
+-- Por qué este token ya no está en la sala
+create or replace function zz_gone(p_code text, p_token uuid) returns jsonb
+language sql stable as $$
+  select case
+    when rm.code is null then jsonb_build_object('error', 'nosala')
+    when rm.phase = 'closed' then jsonb_build_object('error', 'cerrada')
+    when rm.kicked ? p_token::text then
+      jsonb_build_object('error', 'echada', 'by', rm.kicked->>(p_token::text))
+    else jsonb_build_object('error', 'fuera')
+  end
+  from (select 1) one left join zz_rooms rm on rm.code = upper(p_code)
+$$;
+
 create or replace function zz_state(p_code text, p_token uuid) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare
@@ -307,12 +322,7 @@ begin
     return jsonb_build_object('error', 'cerrada');
   end if;
   select * into pl from zz_players where code = upper(p_code) and token = p_token;
-  if not found then
-    if not exists (select 1 from zz_rooms where code = upper(p_code)) then
-      return jsonb_build_object('error', 'nosala');
-    end if;
-    return jsonb_build_object('error', 'fuera');
-  end if;
+  if not found then return zz_gone(p_code, p_token); end if;
   return zz_view(pl.code, pl.pid);
 end $$;
 
@@ -339,7 +349,7 @@ declare
   pack_name text;
 begin
   select * into pl from zz_players where code = upper(p_code) and token = p_token;
-  if not found then return jsonb_build_object('error', 'fuera'); end if;
+  if not found then return zz_gone(p_code, p_token); end if;
   select * into rm from zz_rooms where code = pl.code for update;
   if rm.phase = 'closed' then return jsonb_build_object('error', 'cerrada'); end if;
   r := rm.round;
@@ -486,6 +496,10 @@ begin
 
   when 'kick' then
     if is_host and (p_data->>'pid') is not null and (p_data->>'pid') <> pl.pid::text then
+      update zz_rooms set kicked = kicked || coalesce((
+        select jsonb_object_agg(token::text, pl.name) from zz_players
+        where code = pl.code and pid::text = p_data->>'pid'), '{}')
+      where code = pl.code;
       delete from zz_players where code = pl.code and pid::text = p_data->>'pid';
     end if;
 
@@ -532,7 +546,7 @@ begin
 end $$;
 
 -- Solo las funciones públicas se pueden llamar desde la web
-revoke all on function zz_view(text, uuid), zz_round_members(text, jsonb), zz_finish(text),
+revoke all on function zz_view(text, uuid), zz_gone(text, uuid), zz_round_members(text, jsonb), zz_finish(text),
   zz_bump(text) from public, anon, authenticated;
 grant execute on function zz_create_room(text, text, uuid), zz_join(text, text, uuid),
   zz_state(text, uuid), zz_action(text, uuid, text, jsonb) to anon, authenticated;

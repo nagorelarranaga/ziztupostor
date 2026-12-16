@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { normItem } from '../../data/packs.js'
 import { clearSession, loadSession, saveSession } from '../../online/session.js'
-import { ERRORS, useRoom } from '../../online/useRoom.js'
+import { ERRORS, kickedMessage, useRoom } from '../../online/useRoom.js'
 import Discuss from '../Discuss.jsx'
 import Results from '../Results.jsx'
 import Join from './Join.jsx'
@@ -35,10 +35,10 @@ export default function Online({
   })
   const [notice, setNotice] = useState(null)
 
-  const kicked = useCallback((why) => {
+  const kicked = useCallback((why, by) => {
     clearSession()
     setSession(null)
-    setNotice(ERRORS[why] || null)
+    setNotice(why === 'echada' ? kickedMessage(by) : ERRORS[why] || null)
   }, [])
 
   if (!session) {

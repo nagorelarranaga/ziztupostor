@@ -10,7 +10,7 @@ export default function Join({ initialCode = '', notice, onJoined, onExit }) {
   const [codeMode, setCodeMode] = useState('auto') // 'auto' | 'mine'
   const [myCode, setMyCode] = useState('')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(notice)
+  const [error, setError] = useState(null)
   const saved = loadSession()
 
   async function run(fn) {
@@ -64,6 +64,8 @@ export default function Join({ initialCode = '', notice, onJoined, onExit }) {
           </button>
         </div>
       )}
+
+      {notice && <div className="notice-card">{notice}</div>}
 
       <div className="mode-tabs">
         <button

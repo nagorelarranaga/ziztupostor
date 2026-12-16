@@ -1481,3 +1481,17 @@ body {
 .mode-note {
   margin-top: 12px;
 }
+/* Invitadas: el interruptor encendido sale en gris (bloqueado) */
+.readonly .switch.on {
+  background: #a8a29b;
+}
+.notice-card {
+  background: var(--terra);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  font-weight: 600;
+  font-size: 15px;
+  text-align: center;
+  margin-bottom: 12px;
+}
