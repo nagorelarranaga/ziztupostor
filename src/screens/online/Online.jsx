@@ -182,8 +182,9 @@ function Room({
     })
   }
 
+  // La anfitriona cierra la sala para todas; las demás solo se van ellas
   async function leave() {
-    await act('leave')
+    await act(isHost ? 'close' : 'leave')
     onLeft()
   }
 
@@ -262,7 +263,7 @@ function Room({
           </button>
         )}
         <button className="btn btn-ghost btn-block cta" onClick={leave}>
-          Salir de la sala
+          {isHost ? 'Cerrar sala' : 'Salir de la sala'}
         </button>
       </div>
     )

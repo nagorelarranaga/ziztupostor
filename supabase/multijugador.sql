@@ -206,28 +206,54 @@ end $$;
 
 -- ---------------------------------------------------------------- API (RPC)
 
--- Crea una sala nueva y devuelve {code, token} de la anfitriona
-create or replace function zz_create_room(p_name text) returns jsonb
+-- Crea una sala nueva y devuelve {code, token} de la anfitriona.
+-- p_code: código elegido por ella (4-6 letras o números) o null = automático.
+-- p_token: su token de una sala anterior; si era la anfitriona de una sala
+-- con ese mismo código, la sala vieja se sustituye por la nueva.
+drop function if exists zz_create_room(text);
+create or replace function zz_create_room(p_name text, p_code text default null, p_token uuid default null)
+returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare
   nm text := zz_clean(p_name, 14);
+  wanted text := upper(zz_clean(p_code, 6));
   alphabet text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   c text;
   tries int := 0;
   pl zz_players;
+  old zz_rooms;
 begin
   if nm is null then return jsonb_build_object('error', 'datos'); end if;
   -- Limpieza de salas viejas
   delete from zz_rooms where updated_at < now() - interval '24 hours';
-  loop
-    c := '';
-    for i in 1..4 loop
-      c := c || substr(alphabet, 1 + floor(random() * length(alphabet))::int, 1);
+  if wanted is not null then
+    if wanted !~ '^[A-Z0-9]{4,6}$' then return jsonb_build_object('error', 'codigo'); end if;
+    select * into old from zz_rooms where code = wanted for update;
+    if found then
+      -- Se puede reutilizar si era suya, si está vacía, cerrada o lleva 1 h parada
+      if (p_token is not null and exists (
+            select 1 from zz_players where code = wanted and token = p_token and pid = old.host_pid))
+         or not exists (select 1 from zz_players where code = wanted)
+         or old.phase = 'closed'
+         or old.updated_at < now() - interval '1 hour' then
+        delete from zz_rooms where code = wanted;
+      else
+        return jsonb_build_object('error', 'ocupada');
+      end if;
+    end if;
+    c := wanted;
+  else
+    loop
+      c := '';
+      for i in 1..4 loop
+        c := c || substr(alphabet, 1 + floor(random() * length(alphabet))::int, 1);
+      end loop;
+      exit when not exists (select 1 from zz_rooms where code = c and phase <> 'closed');
+      tries := tries + 1;
+      if tries > 50 then return jsonb_build_object('error', 'llena'); end if;
     end loop;
-    exit when not exists (select 1 from zz_rooms where code = c);
-    tries := tries + 1;
-    if tries > 50 then return jsonb_build_object('error', 'llena'); end if;
-  end loop;
+  end if;
+  delete from zz_rooms where code = c and phase = 'closed';
   insert into zz_rooms (code) values (c);
   insert into zz_players (code, name) values (c, nm) returning * into pl;
   update zz_rooms set host_pid = pl.pid where code = c;
@@ -248,7 +274,7 @@ declare
   pl zz_players;
 begin
   select * into rm from zz_rooms where code = c for update;
-  if not found then return jsonb_build_object('error', 'nosala'); end if;
+  if not found or rm.phase = 'closed' then return jsonb_build_object('error', 'nosala'); end if;
   if p_token is not null then
     select * into pl from zz_players where code = c and token = p_token;
     if found then return jsonb_build_object('code', c, 'token', pl.token); end if;
@@ -277,6 +303,9 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare
   pl zz_players;
 begin
+  if exists (select 1 from zz_rooms where code = upper(p_code) and phase = 'closed') then
+    return jsonb_build_object('error', 'cerrada');
+  end if;
   select * into pl from zz_players where code = upper(p_code) and token = p_token;
   if not found then
     if not exists (select 1 from zz_rooms where code = upper(p_code)) then
@@ -312,6 +341,7 @@ begin
   select * into pl from zz_players where code = upper(p_code) and token = p_token;
   if not found then return jsonb_build_object('error', 'fuera'); end if;
   select * into rm from zz_rooms where code = pl.code for update;
+  if rm.phase = 'closed' then return jsonb_build_object('error', 'cerrada'); end if;
   r := rm.round;
   is_host := rm.host_pid = pl.pid;
   if r is not null then
@@ -474,6 +504,16 @@ begin
     perform zz_bump(pl.code);
     return jsonb_build_object('ok', true);
 
+  when 'close' then
+    -- La anfitriona cierra la sala: todas salen. Se marca como cerrada (los
+    -- móviles se enteran por Realtime) y se borra lo que había dentro.
+    if not is_host then return zz_view(pl.code, pl.pid); end if;
+    update zz_rooms set phase = 'closed', round = null, photos = '{}', settings = null
+    where code = pl.code;
+    delete from zz_players where code = pl.code;
+    perform zz_bump(pl.code);
+    return jsonb_build_object('ok', true);
+
   when 'claimHost' then
     -- Solo si la anfitriona no está conectada (según quien lo pide)
     if not is_host and not (rm.host_pid::text = any(online)) then
@@ -494,5 +534,5 @@ end $$;
 -- Solo las funciones públicas se pueden llamar desde la web
 revoke all on function zz_view(text, uuid), zz_round_members(text, jsonb), zz_finish(text),
   zz_bump(text) from public, anon, authenticated;
-grant execute on function zz_create_room(text), zz_join(text, text, uuid),
+grant execute on function zz_create_room(text, text, uuid), zz_join(text, text, uuid),
   zz_state(text, uuid), zz_action(text, uuid, text, jsonb) to anon, authenticated;

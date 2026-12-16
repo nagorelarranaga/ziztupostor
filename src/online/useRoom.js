@@ -4,12 +4,15 @@ import { supabase } from './supabase.js'
 export const ERRORS = {
   nosala: 'Esa sala no existe (o ya ha terminado).',
   fuera: 'Ya no estás en esta sala.',
+  cerrada: 'La anfitriona ha cerrado la sala.',
   nombre:
     'Ese nombre ya está jugando esta ronda. Elige otro o espera a que acabe.',
   llena: 'La sala está llena.',
   pocas: 'Hacen falta al menos 3 ziztuz conectadas.',
   palabras: 'Ese bloque no tiene palabras.',
   datos: 'Falta el nombre.',
+  ocupada: 'Ese código ya lo está usando otra sala. Prueba con otro.',
+  codigo: 'El código tiene que tener de 4 a 6 letras o números.',
   red: 'Sin conexión. Reintentando…',
 }
 
@@ -32,7 +35,7 @@ export function useRoom(session, onKicked) {
   const apply = useCallback((v) => {
     if (!v) return
     if (v.error) {
-      if (v.error === 'fuera' || v.error === 'nosala')
+      if (['fuera', 'nosala', 'cerrada'].includes(v.error))
         kickedRef.current?.(v.error)
       else setError(v.error)
       return
@@ -141,8 +144,14 @@ export function useRoom(session, onKicked) {
   }
 }
 
-export async function createRoom(name) {
-  const { data, error } = await supabase.rpc('zz_create_room', { p_name: name })
+// code: código elegido por la anfitriona o null = automático.
+// token: el de su última sala, para poder reutilizar su propio código.
+export async function createRoom(name, code = null, token = null) {
+  const { data, error } = await supabase.rpc('zz_create_room', {
+    p_name: name,
+    p_code: code,
+    p_token: token,
+  })
   if (error) return { error: 'red' }
   return data
 }

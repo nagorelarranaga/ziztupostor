@@ -6,6 +6,8 @@ import { createRoom, ERRORS, joinRoom } from '../../online/useRoom.js'
 export default function Join({ initialCode = '', notice, onJoined, onExit }) {
   const [name, setName] = useState(lastName)
   const [code, setCode] = useState(initialCode || '')
+  const [codeMode, setCodeMode] = useState('auto') // 'auto' | 'mine'
+  const [myCode, setMyCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(notice)
   const saved = loadSession()
@@ -92,11 +94,52 @@ export default function Join({ initialCode = '', notice, onJoined, onExit }) {
 
       {error && <div className="lock-note error">{error}</div>}
 
+      <div className="label">Crear una sala</div>
+      <div className="card">
+        <div className="row-title">Código de la sala</div>
+        <div className="optrow">
+          <button
+            className={`pill ${codeMode === 'auto' ? 'on' : ''}`}
+            onClick={() => setCodeMode('auto')}
+          >
+            Automático
+          </button>
+          <button
+            className={`pill ${codeMode === 'mine' ? 'on' : ''}`}
+            onClick={() => setCodeMode('mine')}
+          >
+            Lo elijo yo
+          </button>
+        </div>
+        {codeMode === 'mine' && (
+          <input
+            className="field code-field mycode-field"
+            value={myCode}
+            onChange={(e) =>
+              setMyCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
+            }
+            placeholder="TU CÓDIGO"
+            maxLength={6}
+            autoComplete="off"
+            autoCapitalize="characters"
+          />
+        )}
+        {codeMode === 'mine' && (
+          <p className="row-sub">De 4 a 6 letras o números.</p>
+        )}
+      </div>
+
       <div className="cta">
         <button
           className="btn btn-accent btn-block"
-          disabled={busy || !n}
-          onClick={() => run(() => createRoom(n))}
+          disabled={busy || !n || (codeMode === 'mine' && myCode.length < 4)}
+          onClick={() =>
+            run(() =>
+              codeMode === 'mine'
+                ? createRoom(n, myCode, saved?.token ?? null)
+                : createRoom(n),
+            )
+          }
         >
           Crear sala nueva
         </button>

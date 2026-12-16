@@ -1423,3 +1423,6 @@ body {
 .readonly .pill:disabled:not(.on) {
   opacity: 0.5;
 }
+.mycode-field {
+  margin: 12px 0 4px;
+}
