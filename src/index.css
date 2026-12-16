@@ -1412,3 +1412,14 @@ body {
 .info-row + .info-row {
   border-top: 1px solid var(--sep);
 }
+/* Ajustes de la sala vistos por las invitadas: iguales, pero sin tocar */
+.readonly button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.readonly .stepper button:disabled {
+  opacity: 0.35;
+}
+.readonly .pill:disabled:not(.on) {
+  opacity: 0.5;
+}

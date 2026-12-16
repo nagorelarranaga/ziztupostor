@@ -27,8 +27,9 @@ export default function Lobby({
   const pack = packs.find((p) => p.id === cfg.packId) ?? packs[0]
 
   const guestImp = Math.min(state.settings?.impostors || 1, maxImpostors)
-  const standings = Object.entries(state.scores || {})
-    .filter(([n]) => state.players.some((p) => p.name === n))
+  // Marcador de la sala: todas las que están, aunque tengan 0 puntos
+  const standings = state.players
+    .map((p) => [p.name, state.scores?.[p.name] || 0])
     .sort((a, b) => b[1] - a[1])
   const scoreboard = standings.length > 0 && (
     <>
@@ -127,7 +128,7 @@ export default function Lobby({
         <>
           {state.settings?.packName && (
             <>
-              <div className="label">Bloque elegido</div>
+              <div className="label">Bloques</div>
               <div className="packs">
                 <div
                   className="pack on"
@@ -158,24 +159,14 @@ export default function Lobby({
           {state.settings && (
             <>
               <div className="label">Partida</div>
-              <div className="card">
-                <div className="info-row">
-                  <span>Ziztupostors</span>
-                  <b>{guestImp}</b>
-                </div>
-                <div className="info-row">
-                  <span>Pista para ziztupostor</span>
-                  <b>{state.settings.hint ? 'Sí' : 'No'}</b>
-                </div>
-                <div className="info-row">
-                  <span>Tiempo de debate</span>
-                  <b>
-                    {state.settings.timer
-                      ? `${Math.round(state.settings.timer / 60)} min`
-                      : 'Sin límite'}
-                  </b>
-                </div>
-              </div>
+              <RoundOptions
+                readOnly
+                impostors={guestImp}
+                maxImpostors={maxImpostors}
+                playerCount={here.length}
+                hint={!!state.settings.hint}
+                timer={state.settings.timer ?? 0}
+              />
             </>
           )}
           {scoreboard}

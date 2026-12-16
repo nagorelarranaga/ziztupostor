@@ -16,9 +16,13 @@ export default function RoundOptions({
   setHint,
   timer,
   setTimer,
+  readOnly = false,
 }) {
   return (
-    <>
+    <div
+      className={readOnly ? 'readonly' : undefined}
+      style={{ display: 'contents' }}
+    >
       <div className="card row-between">
         <div>
           <div className="row-title">Ziztupostors</div>
@@ -29,6 +33,7 @@ export default function RoundOptions({
         </div>
         <div className="stepper">
           <button
+            disabled={readOnly}
             onClick={() => setImpostors(Math.max(1, imp - 1))}
             aria-label="Menos ziztupostors"
           >
@@ -36,6 +41,7 @@ export default function RoundOptions({
           </button>
           <b>{imp}</b>
           <button
+            disabled={readOnly}
             onClick={() => setImpostors(Math.min(maxImpostors, imp + 1))}
             aria-label="Más ziztupostors"
           >
@@ -55,6 +61,7 @@ export default function RoundOptions({
           className={`switch ${hint ? 'on' : ''}`}
           role="switch"
           aria-checked={hint}
+          disabled={readOnly}
           onClick={() => setHint(!hint)}
         >
           <span className="knob" />
@@ -68,6 +75,7 @@ export default function RoundOptions({
             <button
               key={o.value}
               className={`pill ${timer === o.value ? 'on' : ''}`}
+              disabled={readOnly}
               onClick={() => setTimer(o.value)}
             >
               {o.label}
@@ -75,6 +83,6 @@ export default function RoundOptions({
           ))}
         </div>
       </div>
-    </>
+    </div>
   )
 }
